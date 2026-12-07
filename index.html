@@ -1357,6 +1357,8 @@ details.tool details.sub{background:var(--panel)}
           <summary><svg class="ticon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.8a2.3 2.3 0 1 1 3 2.2c-.5.2-.8.6-.8 1.2v.6M10 14.3v.2"/></svg><span class="tname" data-i18n="toolHelp">Help and settings</span><span class="tbadge" id="bdg-help" hidden></span></summary>
           <div class="tbody">
             <div class="hint" data-i18n-html="printHint"></div>
+            <!-- website only: the desktop app sets these print settings itself -->
+            <a class="btn wide" id="getAppLink" href="app/" target="_blank" rel="noopener" data-i18n="getApp" style="text-decoration:none">Download the desktop app</a>
             <button type="button" class="btn wide" id="restorePrintDlgBtn" hidden data-i18n="restorePrintDlg">Show the pre-print reminder again</button>
             <div class="setrow">
               <span data-i18n="lblTheme">Screen colours</span>
@@ -1574,6 +1576,7 @@ var SITE = DESKTOP ? "https://naald.mn/" : "";
    purpose for anything read off a box, a keyboard or a print dialog:
    A4, mm, pt, PNG, JPG, SVG, SKU, Ctrl, Shift, Del, Sans, Serif, Mono. */
 var STR = {
+  getApp: "Компьютерт суулгах програм татах",
   optFlip: "180° эргүүлж хэвлэх",
   flipHint: "Принтер тань хуудсыг урвуу хэвлэдэг бол асаагаарай. Дэлгэц дээрх харагдац өөрчлөгдөхгүй, зөвхөн хэвлэхэд эргэнэ.",
   tFlipOn: "Хэвлэхдээ 180° эргүүлнэ",
@@ -2031,6 +2034,7 @@ var STR = {
    Same keys as STR. A key missing here falls back to the Mongolian one, so a
    string added to STR without a translation still shows something. */
 var STR_EN = {
+  getApp: "Download the desktop app",
   optFlip: "Print turned 180°",
   flipHint: "Turn this on if your printer prints the sheet upside down. The screen stays as it is; only the print is turned.",
   tFlipOn: "Prints will be turned 180°",
@@ -5718,6 +5722,7 @@ if(!window.Quill){
 }
 fillGeo(); syncOpts(); buildSwatches(); renderLib();
 fitZoom(); applyLang();
+$("getAppLink").hidden = DESKTOP;
 document.documentElement.classList.remove("booting");
 if(!linkCode()) maybeShowOnboarding();
 
