@@ -126,10 +126,10 @@ section{padding:72px 0}
 .order .lead{color:#CFC8DC}
 .order h2{color:#fff}
 .order .eyebrow{color:var(--tint)}
-.ogrid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;margin-top:30px;align-items:start}
+.ogrid{display:grid;grid-template-columns:1.3fr .7fr;gap:24px;margin-top:30px;align-items:start}
 .card{background:#fff;color:var(--ink);border-radius:20px;padding:24px}
 .card h3{font-size:18px;font-weight:800;margin-bottom:14px}
-.row{display:grid;grid-template-columns:1.6fr 1fr 40px;gap:8px;align-items:end;margin-bottom:10px}
+.row{display:grid;grid-template-columns:1.25fr 1.15fr 64px 40px;gap:8px;align-items:end;margin-bottom:10px}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
 input,select,textarea{width:100%;min-height:46px;border:1.5px solid #CFC8DC;border-radius:12px;padding:10px 12px;font:500 16px/1.3 'Golos Text',sans-serif;color:var(--ink);background:#fff}
 textarea{min-height:84px;resize:vertical}
@@ -159,7 +159,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-s
 .sent{display:none;margin-top:14px;border-radius:14px;background:var(--lav);padding:14px;font-size:14px;color:var(--ink)}
 .sent pre{white-space:pre-wrap;font:500 13px/1.5 'Golos Text',sans-serif;margin:10px 0 0;max-height:200px;overflow:auto;background:#fff;border-radius:10px;padding:10px}
 @media (max-width:880px){ .ogrid{grid-template-columns:1fr} .sum{position:static} }
-@media (max-width:560px){ .row{grid-template-columns:1fr 40px} .row .sz{grid-column:1/-1} .row+.row{border-top:1px dashed #CFC8DC;padding-top:12px} .f2{grid-template-columns:1fr} }
+/* when the form card is narrow: size and delete on one line, pack and quantity on the next */
+@media (max-width:1100px) and (min-width:881px), (max-width:640px){ .row{grid-template-columns:1fr 64px} .row .sz{grid-column:1;grid-row:1} .row .del{grid-column:2;grid-row:1;justify-self:end} .row .pk{grid-column:1;grid-row:2} .row .q{grid-column:2;grid-row:2} .row+.row{border-top:1px dashed #CFC8DC;padding-top:12px} }
+@media (max-width:560px){ .f2{grid-template-columns:1fr} }
+@media (max-width:400px){ .order .card{padding:20px 16px} .row select{font-size:15px;padding-left:10px;padding-right:4px} }
 
 /* faq + footer */
 details{border-bottom:1px solid var(--line);padding:16px 0}
@@ -225,7 +228,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 <div class="wrap">
 <span class="eyebrow">Үнэ</span>
 <h2>Хэдэн хуудас хэрэгтэй вэ?</h2>
-<p class="lead">Бүх хэмжээ ижил үнэтэй. Том багц авах тусам нэг хуудас нь хямд тусна. Нэг багцад хэд хэдэн хэмжээг 10 хуудсаар холиж авч болно.</p>
+<p class="lead">Бүх хэмжээ ижил үнэтэй. Том багц авах тусам нэг хуудас нь хямд тусна.</p>
 <div class="tiers" id="tiers"></div>
 <p class="note">Улаанбаатарт 50 ба түүнээс дээш хуудас захиалбал хүргэлт үнэгүй, түүнээс цөөн бол 7,000₮. Орон нутгийн хүргэлтийн төлбөрийг захиалгыг тань баталгаажуулахдаа хэлж өгнө.</p>
 </div>
@@ -248,7 +251,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 <div class="wrap">
 <span class="eyebrow">Захиалга</span>
 <h2>Захиалгаа өгөх</h2>
-<p class="lead">Хэмжээ бүрээс хэдэн хуудас авахаа сонгоод хүргэлтийн мэдээллээ бөглөөрэй. Үнэ, хүргэлтийн төлбөр шууд бодогдоно. Захиалга тань Messenger-ээр бидэнд ирнэ. Тэнд захиалгыг тань баталгаажуулж, төлбөрийн талаар тохиролцоно.</p>
+<p class="lead">Хэмжээ, багцаа сонгоод хүргэлтийн мэдээллээ бөглөөрэй. Үнэ, хүргэлтийн төлбөр шууд бодогдоно. Захиалга тань Messenger-ээр бидэнд ирнэ. Тэнд захиалгыг тань баталгаажуулж, төлбөрийн талаар тохиролцоно.</p>
 <div class="ogrid">
 <form class="card" id="orderForm" novalidate>
 <h3>Юу авах вэ</h3>
@@ -291,7 +294,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 <details><summary>Програм нь төлбөртэй юу?</summary><p>Үгүй, naald.mn програм үнэгүй. Бүртгүүлэх шаардлагагүй, компьютерийнхээ хөтөч дээр нээгээд л шууд ашиглана.</p></details>
 <details><summary>Интернэтгүй ашиглаж болох уу?</summary><p>Болно. <a href="../app/">Компьютерт суулгах програмыг</a> татаж суулгавал интернэтгүй ажиллана. Хэвлэх тохиргоог ч өөрөө тохируулна.</p></details>
 <details><summary>Хүргэлт хэд вэ, хэр удах вэ?</summary><p>Улаанбаатарт 50 ба түүнээс дээш хуудас захиалбал хүргэлт үнэгүй, түүнээс цөөн бол 7,000₮. Орон нутагт ч хүргэнэ. Хэд хоногт очих, орон нутгийн хүргэлт хэд болохыг захиалгыг тань баталгаажуулахдаа Messenger-ээр хэлж өгнө.</p></details>
-<details><summary>Өөр өөр хэмжээг нэг багцад авч болох уу?</summary><p>Болно. Хэмжээ бүрээс 10 хуудсаар сонгоно. Жишээ нь 30 хуудас 32 × 15 mm, 20 хуудас 50 × 40 mm авбал нийт 50 хуудас болж, 50 хуудастай багцын үнээр тооцогдоно.</p></details>
+<details><summary>Хэд хэдэн хэмжээ нэг дор захиалж болох уу?</summary><p>Болно. «+ Өөр хэмжээ нэмэх» дээр дарж хэмжээ бүрээс багцаа сонгоорой. Захиалгын нийт хуудас 50 ба түүнээс дээш бол Улаанбаатарт хүргэлт үнэгүй.</p></details>
 <details><summary>Анх удаа хэвлэхэд юуг анхаарах вэ?</summary><p>Эхлээд энгийн цаасан дээр нэг хуудас туршиж хэвлээрэй. Түүнийгээ наалддаг цаастай давхарлаад гэрэлд хараарай. Бага зэрэг зөрж байвал програмын «Принтерийн зөрүү» хэсэгт тохируулаарай.</p></details>
 </div>
 </section>
@@ -327,7 +330,6 @@ var PACKS = [
 ];
 /* Ulaanbaatar delivery: the courier costs 7,000₮; free from 50 sheets in one order (owner, 2026-12-08). */
 var DELIVERY_UB = 7000, FREE_FROM = 50;
-var SHEET_STEPS = [10,20,30,40,50,60,70,80,90,100,150,200,250,300,400,500];
 var AIMAGS = ["Архангай","Баян-Өлгий","Баянхонгор","Булган","Говь-Алтай","Говьсүмбэр","Дархан-Уул","Дорноговь","Дорнод","Дундговь","Завхан",
   "Орхон","Өвөрхангай","Өмнөговь","Сүхбаатар","Сэлэнгэ","Төв","Увс","Ховд","Хөвсгөл","Хэнтий"];
 function $(id){ return document.getElementById(id); }
@@ -361,7 +363,7 @@ $("tiers").innerHTML = PACKS.map(function(p){
   return '<article class="tier'+(p.pop?' pop':'')+'"><div class="tp" style="background:'+p.color+'"><div class="n num">'+p.n+'</div>'+
     '<div class="w">хуудас · '+esc(p.name)+' багц</div>'+(p.pop ? '<span class="pill">Санал болгож байна</span>' : '')+'</div>'+
     '<div class="bd"><div class="price">'+money(p.price)+'</div><div class="each">Нэг хуудас '+money(Math.round(p.price/p.n))+'</div>'+
-    (p.n >= FREE_FROM ? '<div class="each">Хэмжээ холиж болно · Улаанбаатарт хүргэлт үнэгүй</div>' : '')+
+    (p.n >= FREE_FROM ? '<div class="each">Улаанбаатарт хүргэлт үнэгүй</div>' : '')+
     '<div class="for">'+esc(p.forWho)+'</div><a class="btn '+(p.pop?'pri':'sec')+'" href="#order" data-pack="'+p.n+'" style="margin-top:14px">Энэ багцыг сонгох</a></div></article>';
 }).join("");
 
@@ -369,72 +371,60 @@ $("tiers").innerHTML = PACKS.map(function(p){
 var aimagSel = $("oAimag");
 aimagSel.innerHTML = AIMAGS.map(function(a){ return '<option>'+a+'</option>'; }).join("");
 var rid = 0;
-function rowHTML(id, sizeId, sheets){
+function rowHTML(id, sizeId, pack){
   return '<div class="row" data-r="'+id+'">'+
     '<div class="sz"><label for="s'+id+'">Хэмжээ</label><select id="s'+id+'" class="rs">'+SIZES.map(function(s){
       return '<option value="'+s.id+'"'+(s.id===sizeId?' selected':'')+'>'+sizeName(s)+' · '+s.per+' шошго</option>'; }).join("")+'</select></div>'+
-    '<div><label for="n'+id+'">Хуудас</label><select id="n'+id+'" class="rn">'+SHEET_STEPS.map(function(n){
-      return '<option value="'+n+'"'+(n===sheets?' selected':'')+'>'+n+' хуудас</option>'; }).join("")+'</select></div>'+
+    '<div class="pk"><label for="p'+id+'">Багц</label><select id="p'+id+'" class="rp">'+PACKS.map(function(p){
+      return '<option value="'+p.n+'"'+(p.n===pack?' selected':'')+'>'+p.n+' хуудас · '+money(p.price)+'</option>'; }).join("")+'</select></div>'+
+    '<div class="q"><label for="q'+id+'">Тоо</label><input id="q'+id+'" class="rq" type="number" min="1" max="99" value="1" inputmode="numeric"></div>'+
     '<button type="button" class="del" aria-label="Хасах">×</button></div>';
 }
-function addRow(sizeId, sheets){
+function addRow(sizeId, pack){
   rid++;
   if(!sizeId){   /* a new line starts on a size the order does not have yet */
     var used = items().map(function(x){ return x.s.id; });
     var free = SIZES.filter(function(x){ return used.indexOf(x.id) < 0; })[0];
     sizeId = free ? free.id : "32x15";
   }
-  $("rows").insertAdjacentHTML("beforeend", rowHTML(rid, sizeId, sheets || 10));
+  $("rows").insertAdjacentHTML("beforeend", rowHTML(rid, sizeId, pack || 10));
   sync();
 }
 function items(){
   return Array.prototype.map.call(document.querySelectorAll("#rows .row"), function(r){
     var s = SIZES.filter(function(x){ return x.id === r.querySelector(".rs").value; })[0];
-    return {s:s, n:+r.querySelector(".rn").value};
+    var p = PACKS.filter(function(x){ return x.n === +r.querySelector(".rp").value; })[0];
+    var q = Math.max(1, Math.min(99, parseInt(r.querySelector(".rq").value, 10) || 1));
+    return {s:s, p:p, q:q, sum:p.price*q};
   });
-}
-/* Packs are counted on the order's total sheets, so sizes mix freely in lots of 10:
-   as many 100-sheet packs as fit, then 50, then 10. */
-function packsFor(total){
-  var left = total, out = [], cost = 0;
-  PACKS.slice().sort(function(x, y){ return y.n - x.n; }).forEach(function(p){
-    var k = Math.floor(left / p.n);
-    if(k){ out.push({p:p, k:k}); cost += k * p.price; left -= k * p.n; }
-  });
-  return {parts:out, cost:cost};
 }
 function where(){ return document.querySelector('input[name="where"][value="aimag"]').checked ? "aimag" : "ub"; }
+/* Whole sealed packs only. Delivery in Ulaanbaatar is free once the order has 50 sheets. */
 function quote(){
-  var it = items(), sheets = 0;
-  it.forEach(function(x){ sheets += x.n; });
-  var pk = packsFor(sheets), w = where();
+  var it = items(), sheets = 0, goods = 0, w = where();
+  it.forEach(function(x){ sheets += x.p.n * x.q; goods += x.sum; });
   var fee = w === "aimag" ? null : (sheets >= FREE_FROM ? 0 : DELIVERY_UB);
-  /* a bigger order that costs less: suggest the smallest one */
   var hint = "";
-  [Math.ceil((sheets + 1) / 50) * 50, Math.ceil((sheets + 1) / 100) * 100].some(function(t){
-    var c = packsFor(t).cost;
-    if(c < pk.cost){
-      hint = "Дахиад " + (t - sheets) + " хуудас нэмбэл " + t + " хуудас нь " + money(c) + " болж, одоогийнхоос " + money(pk.cost - c) + "-өөр хямд болно." +
-        (w === "ub" && sheets < FREE_FROM && t >= FREE_FROM ? " Хүргэлт ч үнэгүй болно." : "");
-      return true;
-    }
-    return false;
+  it.some(function(x){   /* several small packs of one size that one bigger pack beats */
+    var n = x.p.n * x.q;
+    var better = PACKS.filter(function(p){ return p.n > x.p.n && p.n >= n && p.price < x.sum; })[0];
+    if(!better) return false;
+    hint = sizeName(x.s) + ": " + x.q + " ширхэг " + x.p.n + " хуудастай багцын оронд нэг " + better.n + " хуудастай багц авбал " +
+      money(better.price) + " болж, " + money(x.sum - better.price) + "-өөр хямд болно." +
+      (fee === DELIVERY_UB && sheets - n + better.n >= FREE_FROM ? " Хүргэлт ч үнэгүй болно." : "");
+    return true;
   });
-  if(!hint && w === "ub" && sheets < FREE_FROM)
-    hint = "Дахиад " + (FREE_FROM - sheets) + " хуудас нэмбэл Улаанбаатарт хүргэлт үнэгүй болно.";
-  return {it:it, sheets:sheets, packs:pk, fee:fee, total:pk.cost + (fee || 0), hint:hint};
+  if(!hint && fee === DELIVERY_UB)
+    hint = "Захиалгын нийт хуудас 50 ба түүнээс дээш бол Улаанбаатарт хүргэлт үнэгүй.";
+  return {it:it, sheets:sheets, goods:goods, fee:fee, total:goods + (fee || 0), hint:hint};
 }
-function packLabel(x){ return x.p.n + " хуудастай багц" + (x.k > 1 ? " × " + x.k : ""); }
 function sync(){
-  var q = quote(), perSheet = q.sheets ? q.packs.cost / q.sheets : 0;
+  var q = quote();
   $("sumList").innerHTML = q.it.map(function(x){
-    return '<li><span>'+sizeName(x.s)+' · '+x.n+' хуудас<small>'+(x.n * x.s.per).toLocaleString("en-US")+' шошго · нэг шошго '+
-      money(Math.max(1, Math.round(perSheet / x.s.per)))+'</small></span></li>';
+    return '<li><span>'+sizeName(x.s)+' · '+x.p.n+' хуудас × '+x.q+'<small>'+(x.p.n * x.q * x.s.per).toLocaleString("en-US")+' шошго · нэг шошго '+
+      money(Math.max(1, Math.round(x.p.price / x.p.n / x.s.per)))+'</small></span><b>'+money(x.sum)+'</b></li>';
   }).join("");
-  $("sumLines").innerHTML = q.packs.parts.map(function(x){
-    return '<div><span>'+packLabel(x)+'</span><b>'+money(x.k * x.p.price)+'</b></div>';
-  }).join("") +
-    '<div><span>Хүргэлт'+(q.fee === null ? ' (орон нутаг)' : ' (Улаанбаатар)')+'</span>'+
+  $("sumLines").innerHTML = '<div><span>Хүргэлт'+(q.fee === null ? ' (орон нутаг)' : ' (Улаанбаатар)')+'</span>'+
     (q.fee === null ? '<b>Дараа хэлнэ</b>' : q.fee === 0 ? '<b class="free">Үнэгүй</b>' : '<b>'+money(q.fee)+'</b>')+'</div>';
   $("sumTotal").textContent = money(q.total);
   $("sumNote").hidden = q.fee !== null;
@@ -456,15 +446,14 @@ Array.prototype.forEach.call(document.querySelectorAll('input[name="where"]'), f
 /* a tier's button picks that pack on the first line */
 $("tiers").addEventListener("click", function(e){
   var b = e.target.closest("[data-pack]"); if(!b) return;
-  var first = document.querySelector("#rows .row .rn"); if(first){ first.value = b.dataset.pack; sync(); }
+  var first = document.querySelector("#rows .row .rp"); if(first){ first.value = b.dataset.pack; sync(); }
 });
 addRow("32x15", 50);
 
 function orderText(){
   var q = quote(), aimag = q.fee === null;
   var lines = ["Сайн байна уу? Naald.mn-ээс захиалга өгөх гэсэн юм:"];
-  q.it.forEach(function(x){ lines.push("• " + sizeName(x.s) + " · " + x.n + " хуудас"); });
-  lines.push("Багц: " + q.packs.parts.map(packLabel).join(" + ") + " = " + money(q.packs.cost));
+  q.it.forEach(function(x){ lines.push("• " + sizeName(x.s) + " · " + x.p.n + " хуудастай багц × " + x.q + " = " + money(x.sum)); });
   lines.push("Хүргэлт: " + (aimag ? aimagSel.value + " аймаг (төлбөрийг нь хэлж өгнө үү)" : "Улаанбаатар хот, " + (q.fee ? money(q.fee) : "үнэгүй")));
   lines.push("Нийт: " + money(q.total) + (aimag ? " + хүргэлт" : ""));
   lines.push("Нэр: " + $("oName").value.trim());
