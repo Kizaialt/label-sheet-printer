@@ -88,6 +88,7 @@ section{padding:72px 0}
 .size .use{font-size:14px;color:var(--muted);line-height:1.45}
 .size .lbl{font-size:14px;font-weight:600;color:var(--ink)}
 .size .lbl b{color:var(--p);font-size:16px}
+.size .lbl small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
 .badge{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--pink);border-radius:999px;padding:3px 8px}
 @media (max-width:1000px){ .sizes{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:620px){ .sizes{grid-template-columns:repeat(2,minmax(0,1fr))} }
@@ -230,7 +231,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 <h2>Хэдэн хуудас хэрэгтэй вэ?</h2>
 <p class="lead">Бүх хэмжээ ижил үнэтэй. Том багц авах тусам нэг хуудас нь хямд тусна.</p>
 <div class="tiers" id="tiers"></div>
-<p class="note">Улаанбаатарт 50 ба түүнээс дээш хуудас захиалбал хүргэлт үнэгүй, түүнээс цөөн бол 7,000₮. Орон нутгийн хүргэлтийн төлбөрийг захиалгыг тань баталгаажуулахдаа хэлж өгнө.</p>
+<p class="note">Улаанбаатарт 50 хуудаснаас эхлээд хүргэлт үнэгүй, түүнээс цөөн бол 7,000₮. Орон нутгийн хүргэлтийн төлбөрийг захиалга баталгаажуулахдаа хэлнэ.</p>
 </div>
 </section>
 
@@ -251,7 +252,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 <div class="wrap">
 <span class="eyebrow">Захиалга</span>
 <h2>Захиалгаа өгөх</h2>
-<p class="lead">Хэмжээ, багцаа сонгоод хүргэлтийн мэдээллээ бөглөөрэй. Үнэ, хүргэлтийн төлбөр шууд бодогдоно. Захиалга тань Messenger-ээр бидэнд ирнэ. Тэнд захиалгыг тань баталгаажуулж, төлбөрийн талаар тохиролцоно.</p>
+<p class="lead">Хэмжээ, багцаа сонгоод нэр, утас, хаягаа бичээрэй. Үнэ, хүргэлтийн төлбөр нь шууд гарна. «Messenger-ээр захиалах» дээр дарахад захиалгын мессеж бэлэн болно, түүнийгээ бидэнд илгээгээрэй. Бид баталгаажуулаад, төлбөрөө хэрхэн хийхийг хэлж өгнө.</p>
 <div class="ogrid">
 <form class="card" id="orderForm" novalidate>
 <h3>Юу авах вэ</h3>
@@ -274,7 +275,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 <h3>Таны захиалга</h3>
 <ul id="sumList"></ul>
 <div class="lines" id="sumLines"></div>
-<div class="tot"><span>Нийт</span><b id="sumTotal">0₮</b></div>
+<div class="tot"><span id="sumTotLabel">Нийт</span><b id="sumTotal">0₮</b></div>
 <small id="sumNote" hidden></small>
 <div class="hint" id="sumHint" hidden></div>
 <button type="button" class="btn pri" id="sendBtn">Messenger-ээр захиалах</button>
@@ -293,8 +294,8 @@ footer .copy{flex-basis:100%;font-size:13px}
 <details><summary>Цаас ямар чанартай вэ?</summary><p>Цагаан, матт (гялгар биш) гадаргуутай, байнгын цавуутай. Шошго нь бэлэн зүсэлттэй тул хайч хэрэггүй.</p></details>
 <details><summary>Програм нь төлбөртэй юу?</summary><p>Үгүй, naald.mn програм үнэгүй. Бүртгүүлэх шаардлагагүй, компьютерийнхээ хөтөч дээр нээгээд л шууд ашиглана.</p></details>
 <details><summary>Интернэтгүй ашиглаж болох уу?</summary><p>Болно. <a href="../app/">Компьютерт суулгах програмыг</a> татаж суулгавал интернэтгүй ажиллана. Хэвлэх тохиргоог ч өөрөө тохируулна.</p></details>
-<details><summary>Хүргэлт хэд вэ, хэр удах вэ?</summary><p>Улаанбаатарт 50 ба түүнээс дээш хуудас захиалбал хүргэлт үнэгүй, түүнээс цөөн бол 7,000₮. Орон нутагт ч хүргэнэ. Хэд хоногт очих, орон нутгийн хүргэлт хэд болохыг захиалгыг тань баталгаажуулахдаа Messenger-ээр хэлж өгнө.</p></details>
-<details><summary>Хэд хэдэн хэмжээ нэг дор захиалж болох уу?</summary><p>Болно. «+ Өөр хэмжээ нэмэх» дээр дарж хэмжээ бүрээс багцаа сонгоорой. Захиалгын нийт хуудас 50 ба түүнээс дээш бол Улаанбаатарт хүргэлт үнэгүй.</p></details>
+<details><summary>Хүргэлт хэд вэ, хэр удах вэ?</summary><p>Улаанбаатарт 50 хуудаснаас эхлээд хүргэлт үнэгүй, түүнээс цөөн бол 7,000₮. Орон нутагт ч хүргэнэ. Хэдэн хоногт очих, орон нутгийн хүргэлт хэд болохыг захиалга баталгаажуулахдаа Messenger-ээр хэлнэ.</p></details>
+<details><summary>Хэд хэдэн хэмжээ нэг дор захиалж болох уу?</summary><p>Болно. «+ Өөр хэмжээ нэмэх» дээр дараад хэмжээ бүрт багцаа сонгоорой. Бүх хэмжээ нийлээд 50 хуудас хүрвэл Улаанбаатарт хүргэлт үнэгүй.</p></details>
 <details><summary>Анх удаа хэвлэхэд юуг анхаарах вэ?</summary><p>Эхлээд энгийн цаасан дээр нэг хуудас туршиж хэвлээрэй. Түүнийгээ наалддаг цаастай давхарлаад гэрэлд хараарай. Бага зэрэг зөрж байвал програмын «Принтерийн зөрүү» хэсэгт тохируулаарай.</p></details>
 </div>
 </section>
@@ -349,13 +350,14 @@ $("packs3").innerHTML = PACKS.map(function(p, i){
 }).join("");
 
 /* size cards with a true-proportion sheet diagram; label price at the cheapest per-sheet price */
-var MIN_SHEET = Math.min.apply(null, PACKS.map(function(p){ return p.price / p.n; }));
+var CHEAPEST = PACKS.slice().sort(function(a, b){ return a.price / a.n - b.price / b.n; })[0];
+var MIN_SHEET = CHEAPEST.price / CHEAPEST.n;
 $("sizeCards").innerHTML = SIZES.map(function(s){
   var cells = ""; for(var k=0;k<s.cols*s.rows;k++) cells += "<i></i>";
   return '<article class="size">'+(s.isNew ? '<span class="badge">ШИНЭ</span>' : '')+
     '<div class="sheet" style="grid-template-columns:repeat('+s.cols+',1fr);grid-template-rows:repeat('+s.rows+',1fr)" aria-hidden="true">'+cells+'</div>'+
     '<h3>'+sizeName(s)+'</h3><div class="per"><b>'+s.per+'</b> шошго нэг хуудсанд</div>'+
-    '<div class="lbl">Нэг шошго <b>'+money(Math.ceil(MIN_SHEET/s.per))+'</b>-өөс</div><div class="use">'+esc(s.use)+'</div></article>';
+    '<div class="lbl">Нэг шошго <b>'+money(Math.ceil(MIN_SHEET/s.per))+'</b>-өөс<small>'+CHEAPEST.n+' хуудастай багцаар</small></div><div class="use">'+esc(s.use)+'</div></article>';
 }).join("");
 
 /* price tiers */
@@ -409,13 +411,13 @@ function quote(){
     var n = x.p.n * x.q;
     var better = PACKS.filter(function(p){ return p.n > x.p.n && p.n >= n && p.price < x.sum; })[0];
     if(!better) return false;
-    hint = sizeName(x.s) + ": " + x.q + " ширхэг " + x.p.n + " хуудастай багцын оронд нэг " + better.n + " хуудастай багц авбал " +
-      money(better.price) + " болж, " + money(x.sum - better.price) + "-өөр хямд болно." +
-      (fee === DELIVERY_UB && sheets - n + better.n >= FREE_FROM ? " Хүргэлт ч үнэгүй болно." : "");
+    hint = sizeName(x.s) + ": " + x.p.n + " хуудастай " + x.q + " багцын оронд " + better.n + " хуудастай нэг багц авбал " +
+      money(better.price) + " болж, " + money(x.sum - better.price) + " хэмнэнэ." +
+      (fee === DELIVERY_UB && sheets - n + better.n >= FREE_FROM ? " Хүргэлт нь ч үнэгүй болно." : "");
     return true;
   });
   if(!hint && fee === DELIVERY_UB)
-    hint = "Захиалгын нийт хуудас 50 ба түүнээс дээш бол Улаанбаатарт хүргэлт үнэгүй.";
+    hint = "Нийт " + FREE_FROM + " хуудас хүрвэл Улаанбаатарт хүргэлт үнэгүй.";
   return {it:it, sheets:sheets, goods:goods, fee:fee, total:goods + (fee || 0), hint:hint};
 }
 function sync(){
@@ -425,10 +427,11 @@ function sync(){
       money(Math.max(1, Math.round(x.p.price / x.p.n / x.s.per)))+'</small></span><b>'+money(x.sum)+'</b></li>';
   }).join("");
   $("sumLines").innerHTML = '<div><span>Хүргэлт'+(q.fee === null ? ' (орон нутаг)' : ' (Улаанбаатар)')+'</span>'+
-    (q.fee === null ? '<b>Дараа хэлнэ</b>' : q.fee === 0 ? '<b class="free">Үнэгүй</b>' : '<b>'+money(q.fee)+'</b>')+'</div>';
+    (q.fee === null ? '<b>Тусдаа тооцно</b>' : q.fee === 0 ? '<b class="free">Үнэгүй</b>' : '<b>'+money(q.fee)+'</b>')+'</div>';
   $("sumTotal").textContent = money(q.total);
+  $("sumTotLabel").textContent = q.fee === null ? "Нийт (хүргэлтгүй)" : "Нийт";
   $("sumNote").hidden = q.fee !== null;
-  $("sumNote").textContent = "Орон нутгийн хүргэлтийн төлбөрийг захиалгыг тань баталгаажуулахдаа хэлж өгнө.";
+  $("sumNote").textContent = "Орон нутгийн хүргэлтийн төлбөрийг Messenger-ээр хэлж өгнө.";
   $("sumHint").hidden = !q.hint;
   $("sumHint").textContent = q.hint;
   var rows = document.querySelectorAll("#rows .row");
@@ -454,7 +457,7 @@ function orderText(){
   var q = quote(), aimag = q.fee === null;
   var lines = ["Сайн байна уу? Naald.mn-ээс захиалга өгөх гэсэн юм:"];
   q.it.forEach(function(x){ lines.push("• " + sizeName(x.s) + " · " + x.p.n + " хуудастай багц × " + x.q + " = " + money(x.sum)); });
-  lines.push("Хүргэлт: " + (aimag ? aimagSel.value + " аймаг (төлбөрийг нь хэлж өгнө үү)" : "Улаанбаатар хот, " + (q.fee ? money(q.fee) : "үнэгүй")));
+  lines.push("Хүргэлт: " + (aimag ? aimagSel.value + " аймаг (хүргэлт хэд болохыг хэлж өгнө үү)" : "Улаанбаатар хот, " + (q.fee ? money(q.fee) : "үнэгүй")));
   lines.push("Нийт: " + money(q.total) + (aimag ? " + хүргэлт" : ""));
   lines.push("Нэр: " + $("oName").value.trim());
   lines.push("Утас: " + $("oPhone").value.trim());
