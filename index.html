@@ -535,7 +535,32 @@ details.sub .subbody{display:flex;flex-direction:column;gap:var(--s-3);padding:0
 #rtWrap.introHighlight .ql-container{animation:introPulse 1.1s var(--ease) 2}
 .cell .sb{display:block;font-size:.72em;font-weight:400;opacity:.82;line-height:1.15}
 .cell .pr{display:block;font-size:2em;font-weight:800;line-height:1.06;letter-spacing:-.01em}
-.cell .bc{display:block;width:96%;max-width:96%;flex:0 0 auto}
+/* overflow: the browser rounds the drawing's edge to a whole screen pixel and
+   shaved part of the last bar off - enough to make a code unreadable */
+.cell .bc{display:block;max-width:100%;flex:0 0 auto;overflow:visible}
+/* a price tag with a barcode: bars, number, name, big price - or, on labels
+   wide enough, the price beside the bars */
+.cell .tag .cd{display:block;font-size:.72em;font-weight:500;line-height:1.1;letter-spacing:.03em}
+.cell .tag .pr{font-size:1.8em;white-space:nowrap}
+.cell .tag.flat{display:flex;align-items:baseline;justify-content:center;gap:.5em}
+.cell .tag.flat .nm{min-width:0}
+.cell .tag.flat .pr{font-size:1.4em}
+/* 15 mm labels: the small line runs on after the name, everything sits tighter */
+.cell .tag.low .cd{font-size:.68em;line-height:1.05}
+.cell .tag.low .nl{display:block;line-height:1.08}
+.cell .tag.low .nl .nm,.cell .tag.low .nl .sb{display:inline}
+.cell .tag.low .nl .sb{margin-left:.45em}
+.cell .tag.low .pr{font-size:1.55em;line-height:1}
+/* sized against the price, the one part that has to fit beside the bars */
+.cell .tag.side{text-align:left}
+.cell .tag.side .nm{font-size:1.4em;line-height:1.1}
+.cell .tag .tr{display:flex;align-items:flex-start;margin-top:.45em}
+.cell .tag .tl,.cell .tag .tp{display:block;flex:0 0 auto}
+.cell .tag .tl .cd{text-align:center;margin-top:.2em;font-size:.95em}
+.cell .tag .tp .pr{font-size:1.6em;line-height:1}
+.cell .tag .tp .sb{margin-top:.35em;font-size:1.15em}
+/* a printer a millimetre off must not cut into the price */
+.cell .inner.roomy{padding:1.7mm 1.4mm}
 .cell .qr{display:block;flex:0 0 auto}
 .cell .bc rect{fill:#000}
 .cell img{object-fit:contain;display:block;max-width:100%;max-height:100%;flex:0 0 auto}
@@ -1128,9 +1153,20 @@ details.tool details.sub{background:var(--panel)}
             <label class="lbl" for="priceInput" data-i18n="lblPrice">Price</label>
             <input type="text" id="priceInput" data-i18n-ph="phPrice" inputmode="numeric">
           <div class="hint" style="margin-top:5px" data-i18n="priceHint"></div>
+          <label class="lbl" for="codeInput" style="margin-top:10px" data-i18n="lblCode">Barcode (optional)</label>
+          <input type="text" id="codeInput" autocomplete="off" data-i18n-ph="phCode">
+          <div class="hint" style="margin-top:5px" data-i18n="codeHint"></div>
+          <div id="codeLayRow" style="margin-top:8px" hidden>
+            <input type="hidden" id="codeLay">
+            <div class="seg" id="codeLaySeg" role="group" data-i18n-aria="lblCodeLay">
+              <button type="button" class="segb on" data-lay="" data-i18n="codeLayMid">Centred</button>
+              <button type="button" class="segb" data-lay="1" data-i18n="codeLaySide">Price beside it</button>
+            </div>
+          </div>
         </div>
         <div id="bcRow">
           <div class="hint" data-i18n="barcodeHint"></div>
+          <button type="button" class="linkBtn plain" id="bcToPrice" data-i18n="bcToPrice">Print it with a name and price</button>
         </div>
         <div id="qrRow">
             <label class="lbl" for="qrInput" data-i18n="lblQr">QR content</label>
@@ -1768,7 +1804,7 @@ var STR = {
   fldQr: "QR",
   fldCopies: "Ширхэг",
   fldIgnore: "Алгасах",
-  mapWarnDup: "Текст, Баркод, QR гурваас зөвхөн нэгийг нь сонгоорой",
+  mapWarnDup: "QR кодыг текст, баркодтой хамт сонгож болохгүй. Нэг талбарыг хоёр удаа сонгож болохгүй.",
   tMapEmpty: "Жагсаалт хоосон байна",
   tMapNoFields: "Ядаж нэг багана сонгоорой",
   tMapFilled: "{k} мөрөөс {n} {lbl} бөглөлөө",
@@ -1778,11 +1814,18 @@ var STR = {
   phSub: "Жишээ: Хугацаа 2026.12.31",
   subHint: "Үндсэн текстийн доор жижиг үсгээр гарна. Хугацаа, орц, хаяг бичихэд тохиромжтой.",
   lblCopies: "Ширхэг",
-  colsHint: "Excel-ээс шууд хуулж буулгаж болно: эхний багана нэр, хоёр дахь нь үнэ болно. Гараар бичвэл цэг таслалаар (;) тусгаарлаарай. Мөрийн төгсгөлд «x3» гэж бичвэл 3 ширхэг хэвлэнэ.",
+  colsHint: "Excel-ээс шууд хуулж буулгаж болно: эхний багана нэр, хоёр дахь нь үнэ болно. Баркодын багана байвал өөрөө танина. Гараар бичвэл цэг таслалаар (;) тусгаарлаарай. Мөрийн төгсгөлд «x3» гэж бичвэл 3 ширхэг хэвлэнэ.",
   tOverflow: "{n} шошго багтсангүй. Үлдсэнийг нь дараагийн хуудсанд хэвлээрэй",
   dblEdit: "Шошгон дээр давхар дарж шууд засаарай",
   lblPrice: "Үнэ",
   phPrice: "Жишээ: 89000",
+  lblCode: "Баркод (заавал биш)",
+  phCode: "Жишээ: 2000450017",
+  codeHint: "Баркодын дугаараа бичвэл үнийн шошгон дээр баркод нь хамт гарна.",
+  lblCodeLay: "Баркод, үнийн байрлал",
+  codeLayMid: "Голд нь",
+  codeLaySide: "Үнэ хажууд нь",
+  bcToPrice: "Нэр, үнэтэй нь хамт хэвлэх",
   barcodeHint: "Шошгоны текстийг Code 128 баркод болгож хэвлэнэ. Зөвхөн латин үсэг, тоо, тэмдэгт орно.",
   priceHint: "Үнэ бичвэл шошгон дээр том, тод гарна. Мянгатын таслал, ₮ тэмдэг өөрөө нэмэгдэнэ.",
   tThinBarcode: "Баркод хэт нарийн байна, сканнер уншихгүй байж магадгүй. Том шошго сонговол илүү найдвартай.",
@@ -1841,7 +1884,7 @@ var STR = {
   obPlainTitle: "Энгийн шошго",
   obPlainDesc:  "Зүгээр л текст",
   obPriceTitle: "Үнийн шошго",
-  obPriceDesc:  "Нэр, ₮-тэй том үнэ",
+  obPriceDesc:  "Нэр, том үнэ, баркод",
   obSkuTitle:   "Баркодтой шошго",
   obSkuDesc:    "Сканнердах код",
   obQrTitle:    "QR шошго",
@@ -2005,6 +2048,8 @@ var STR = {
   tplFolder: "Хавтас",
   tplClothes: "Хувцас",
   tplGrocery: "Хүнсний дэлгүүр",
+  tplTag: "Үнэ + баркод",
+  tplTagSide: "Гутал",
   tplStock: "Бараа",
   tplShelf: "Тавиур",
   tplFb: "Facebook",
@@ -2226,7 +2271,7 @@ var STR_EN = {
   fldQr: "QR",
   fldCopies: "Copies",
   fldIgnore: "Skip",
-  mapWarnDup: "Pick only one of Text, Barcode and QR",
+  mapWarnDup: "QR can't be combined with Text or Barcode, and each field can be used only once.",
   tMapEmpty: "The list is empty",
   tMapNoFields: "Choose at least one column",
   tMapFilled: "Filled {n} {lbl} from {k} rows",
@@ -2236,11 +2281,18 @@ var STR_EN = {
   phSub: "e.g. Use by 2026.12.31",
   subHint: "Prints underneath in small type — good for dates, ingredients or an address.",
   lblCopies: "Copies",
-  colsHint: "Paste straight from Excel: the first column becomes the name, the second the price. When typing, separate them with a semicolon (;). End a line with “x3” to print 3 copies.",
+  colsHint: "Paste straight from Excel: the first column becomes the name, the second the price. A barcode column is recognised too. When typing, separate them with a semicolon (;). End a line with “x3” to print 3 copies.",
   tOverflow: "{n} labels didn't fit — print them on the next sheet",
   dblEdit: "Double-tap a label to edit it in place",
   lblPrice: "Price",
   phPrice: "e.g. 89000",
+  lblCode: "Barcode (optional)",
+  phCode: "e.g. 2000450017",
+  codeHint: "Type the barcode number and it prints on the price tag too.",
+  lblCodeLay: "Barcode and price layout",
+  codeLayMid: "Centred",
+  codeLaySide: "Price beside it",
+  bcToPrice: "Print it with a name and price",
   barcodeHint: "Prints the label text as a Code 128 barcode. Only Latin letters, digits and symbols work.",
   priceHint: "The price prints big and bold, with thousands separators and ₮ added for you.",
   tThinBarcode: "The barcode is very thin — a scanner may not read it. A bigger label is more reliable.",
@@ -2299,7 +2351,7 @@ var STR_EN = {
   obPlainTitle: "Plain label",
   obPlainDesc: "Just text",
   obPriceTitle: "Price tag",
-  obPriceDesc: "Name and a big ₮ price",
+  obPriceDesc: "Name, big price, barcode",
   obSkuTitle: "Barcode label",
   obSkuDesc: "A scannable code",
   obQrTitle: "QR label",
@@ -2464,6 +2516,8 @@ var STR_EN = {
   tplFolder: "Folder",
   tplClothes: "Clothing",
   tplGrocery: "Grocery",
+  tplTag: "Price + barcode",
+  tplTagSide: "Shoes",
   tplStock: "Stock item",
   tplShelf: "Shelf",
   tplFb: "Facebook",
@@ -2671,9 +2725,30 @@ function rowToX(f, mode){
   x.ex = dates[1] ? normDate(dates[1]) : $("exInput").value;
   return x;
 }
+/* A row holding a name, a price and one long number: the long number is the
+   barcode, whatever the column order. 8-14 digits covers EAN-8 to GTIN-14; a
+   row with a single number keeps it as the price, however large. Shorter or
+   lettered codes need "Map columns". */
+function rowTag(f){
+  var long=[], price=[], words=[];
+  f.forEach(function(v){
+    if(!v) return;
+    if(/^\d{8,14}$/.test(v)) long.push(v);
+    else if(/^\d[\d\s,.]*₮?$/.test(v)) price.push(v);
+    else words.push(v);
+  });
+  if(long.length!==1 || !price.length || !words.length) return null;
+  return {t:words[0], p:price[0].replace("₮","").trim(), s:words.slice(1).concat(price.slice(1)).join(" "), bv:long[0]};
+}
 /* one pasted/listed row into a label, whichever job is active */
 function rowInto(cell, row, ex){
-  if(MODE_X[ex.mode]){
+  var tag = ex.mode==="plain" || ex.mode==="price" || ex.mode==="sku" ? rowTag(row.f) : null;
+  if(tag){
+    cell.t=tag.t; cell.p=tag.p; cell.s=tag.s; cell.bc=0; cell.qr=""; delete cell.rt;
+    writeX(cell, {bv:tag.bv, bl:ex.x.bl||""});
+    return;
+  }
+  if(MODE_X[ex.mode] && ex.mode!=="price"){
     var f=row.f;
     /* typed on a phone: "Бат, 9900-0001, БЗД, 3-р хороо" - commas only */
     if(f.length===1 && ex.mode==="addr" && f[0].indexOf(",")>0)
@@ -2689,6 +2764,7 @@ function rowInto(cell, row, ex){
   cell.t=row.t; cell.s=row.s; cell.p=row.p||""; delete cell.rt;
   writeExtras(cell, {p:null, bc:ex.bc, qr:ex.qr}, true);
   writeX(cell, null);
+  tagFromBc(cell);
 }
 var SEP=/\t|\s\|\s|;/;   /* tab, " | " or ";" splits a row into name and price */
 function plural(n){ return n===1 ? t("label1") : t("labelN"); }
@@ -2771,10 +2847,20 @@ var MODE_FIELDS = {plain:[], price:["priceRow"], sku:["bcRow"], qr:["qrRow"], ad
    ph phone, ad address; wt net weight, ing ingredients, md made date,
    ex use-by date, stg storage, lot serial/batch number, nut nutrition per
    100 g (MNS 6648:2016 asks for both). Dates are stored as ISO yyyy-mm-dd. */
-var XF = ["ph","ad","wt","ing","md","ex","stg","lot","nut"];
-var MODE_X = {addr:["ph","ad"], pack:["wt","ing","md","ex","stg","lot","nut"]};
-var X_INPUT = {ph:"phoneInput", ad:"addrInput", wt:"wtInput", ing:"ingInput", md:"mdInput", ex:"exInput", stg:"stgInput", lot:"lotInput", nut:"nutInput"};
-function hasX(c){ return XF.some(function(f){ return c[f] && String(c[f]).trim().length; }); }
+/* bv is a price tag's barcode number and bl its layout ("1" = price beside the
+   bars). The Barcode job is older and different: there the label text itself
+   is the code (c.bc). */
+var XF = ["ph","ad","wt","ing","md","ex","stg","lot","nut","bv","bl"];
+var MODE_X = {price:["bv","bl"], addr:["ph","ad"], pack:["wt","ing","md","ex","stg","lot","nut"]};
+var X_INPUT = {bv:"codeInput", bl:"codeLay", ph:"phoneInput", ad:"addrInput", wt:"wtInput", ing:"ingInput", md:"mdInput", ex:"exInput", stg:"stgInput", lot:"lotInput", nut:"nutInput"};
+function hasX(c){ return XF.some(function(f){ return f!=="bl" && c[f] && String(c[f]).trim().length; }); }
+/* A barcode label that was given a price (only a list could do that) becomes
+   a price tag with a barcode: same content, a layout that has room for it. */
+function tagFromBc(c){
+  if(!c.bc || !c.p || !c.t || !code128(c.t)) return c;
+  c.bv=c.t; c.t=c.s||""; c.s=""; c.bc=0; delete c.rt;
+  return c;
+}
 function isoDay(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function isoToday(){ return isoDay(new Date()); }
 /* 7d / 1m / 3m / 6m / 1y after an ISO date; month ends clamp (Jan 31 + 1m = Feb 28/29) */
@@ -2949,6 +3035,7 @@ function cleanCell(c){
     if(v) out[k] = v;
   });
   if(c.bc) out.bc = 1;
+  if(out.bc && out.p) tagFromBc(out);
   if(typeof c.rt === "string" && c.rt && out.t && !out.bc){
     var rt = sanitizeRT(c.rt.slice(0, MAX_TXT*8));
     if(rt) out.rt = rt;
@@ -3299,17 +3386,37 @@ function pageStyle(){
 /* ================= Code 128 =================
    Written out rather than pulled from a library: the tool ships as one file
    with no dependencies, and a barcode is what makes an SKU label countable
-   with a scanner instead of by hand. Subset B, rendered as SVG so it stays
-   crisp at printer resolution rather than screen resolution. */
+   with a scanner instead of by hand. Rendered as SVG so it stays crisp at
+   printer resolution rather than screen resolution. Set B carries any ASCII
+   text; set C packs two digits into one symbol, so a 12-digit code is 101
+   modules wide instead of 167 - the difference between scannable and not on
+   a 32 mm label. c128Values() picks the shortest mix of the two. */
 var C128 = "212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232";
-function code128(text){
-  var vals=[104], i, ch;                       /* Start B */
-  for(i=0;i<text.length;i++){
-    ch=text.charCodeAt(i);
-    if(ch<32 || ch>126) return null;           /* subset B covers ASCII 32-126 */
-    vals.push(ch-32);
+function c128Values(text){
+  var n=text.length, i, ch, B=[], C=[];
+  for(i=0;i<n;i++){ ch=text.charCodeAt(i); if(ch<32 || ch>126) return null; }   /* set B covers ASCII 32-126 */
+  var pair=function(i){ return i+1<n && /\d/.test(text.charAt(i)) && /\d/.test(text.charAt(i+1)); };
+  /* B[i] / C[i]: fewest symbols for the rest of the text when already in that set */
+  B[n]=C[n]=0; B[n+1]=C[n+1]=1e9;
+  for(i=n-1;i>=0;i--){
+    var one=1+B[i+1], two=pair(i) ? 1+C[i+2] : 1e9;
+    B[i]=Math.min(one, 1+two);
+    C[i]=Math.min(two, 1+one);
   }
-  var sum=104;
+  var inC = C[0]<B[0], vals=[inC ? 105 : 104];
+  for(i=0;i<n;){
+    if(inC ? C[i]===1+1+B[i+1] && !(pair(i) && C[i]===1+C[i+2]) : pair(i) && B[i]<1+B[i+1]){
+      vals.push(inC ? 100 : 99); inC=!inC;          /* change set */
+    }
+    if(inC){ vals.push(+text.substr(i,2)); i+=2; }
+    else   { vals.push(text.charCodeAt(i)-32); i++; }
+  }
+  return vals;
+}
+function code128(text){
+  var vals=c128Values(String(text)), i;
+  if(!vals || vals.length<2) return null;
+  var sum=vals[0];
   for(i=1;i<vals.length;i++) sum += vals[i]*i;
   vals.push(sum%103);                          /* checksum */
   vals.push(106);                              /* Stop */
@@ -3325,23 +3432,34 @@ function code128(text){
   }
   return {width:x, bars:bars};
 }
-/* heightMm is the target - always the driving dimension, since a shorter
-   symbol is more marginal to scan reliably. maxWidthMm is a ceiling: only
-   backs the height off when the bars (drawn at a fixed aspect ratio, no
-   CSS width set) would otherwise render wider than the label, so a long
-   SKU on a small label shrinks to fit instead of getting clipped. */
-function barcodeSVG(text, heightMm, maxWidthMm){
-  var b=code128(String(text));
+/* Width of one module (the thinnest bar) in mm for a code in a space `w` mm
+   wide, the ten blank modules a scanner needs on each side included. Capped,
+   so a short code stays an ordinary-looking barcode: it used to be blown up to
+   the full width and, with it, the full height, leaving no room for the text. */
+var BC_THIN = 0.2;
+/* Rounded to whole 1/600 inch printer dots, so a printer draws every thin bar
+   equally thin. Rounding up is allowed only where it eats a little of the
+   blank margin, not the bars' own room. */
+var BC_DOT = 25.4/600;
+function bcFit(text, w){
+  var b=code128(text);
+  if(!b) return 0;
+  var m=Math.min(w/(b.width+20), Math.max(0.5, boxW()*0.0065)), dots=Math.floor(m/BC_DOT+0.25);
+  return dots>=3 ? dots*BC_DOT : m;
+}
+function barcodeSVG(text, heightMm, mod){
+  var b=code128(text);
   if(!b) return "";
-  var h=heightMm, wAtH=h*(b.width/40);
-  if(maxWidthMm && wAtH>maxWidthMm) h=maxWidthMm*40/b.width;
-  h=Math.max(3, h);
   var r='<svg class="bc" viewBox="0 0 '+b.width+' 40" preserveAspectRatio="none" ' +
-        'style="height:'+h+'mm" shape-rendering="crispEdges" aria-hidden="true">';
+        'style="width:'+(b.width*mod).toFixed(3)+'mm;height:'+Math.max(3, heightMm).toFixed(2)+'mm" shape-rendering="crispEdges" aria-hidden="true">';
   for(var i=0;i<b.bars.length;i++)
     r+='<rect x="'+b.bars[i][0]+'" y="0" width="'+b.bars[i][1]+'" height="40"/>';
   return r+'</svg>';
 }
+/* The price sits beside the bars only where both have room. */
+function sideOK(){ return boxW()>=45 && boxH()>=18; }
+var SIDE_SHARE = 0.58;
+function tagFit(c){ return bcFit(c.bv, boxW()*(c.bl && sideOK() ? SIDE_SHARE : 1)); }
 function money(v){
   var txt=String(v).trim();
   if(!txt) return "";
@@ -3721,11 +3839,26 @@ function cellHTML(i, c){
                  (dates ? '<span class="dt">'+dates+'</span>' : "") + part("stg", c.stg, "pfxStore") +
                  part("stg", c.lot, "pfxLot") + part("ing", c.nut, "pfxNut") +
                  (hasSub ? '<span class="sb">'+words(c.s)+'</span>' : "");
-    txt = '<div class="txt'+(pack ? " pack" : "")+'" style="font-size:'+st.fs+'pt;font-weight:'+(st.b?700:400)+
-          ';font-family:'+(FONTS[st.ff] || FONTS[0])+';text-transform:'+(st.up?"uppercase":"none")+'">'+inner1+'</div>';
+    var look = 'style="font-size:'+st.fs+'pt;font-weight:'+(st.b?700:400)+
+          ';font-family:'+(FONTS[st.ff] || FONTS[0])+';text-transform:'+(st.up?"uppercase":"none");
+    txt = '<div class="txt'+(pack ? " pack" : "")+'" '+look+'">'+inner1+'</div>';
+    if(c.bv && code128(c.bv)){
+      var mod=tagFit(c), cd='<span class="cd">'+esc(c.bv)+'</span>',
+          pr=hasPrice ? '<span class="pr">'+esc(money(c.p))+'</span>' : "",
+          sb=hasSub ? '<span class="sb">'+words(c.s)+'</span>' : "", q=(mod*10).toFixed(2)+"mm";
+      if(c.bl && sideOK() && !hasImg)
+        txt = '<div class="txt tag side" '+look+';padding-left:'+q+'">'+name+'<span class="tr" style="gap:'+q+'"><span class="tl">'+
+              barcodeSVG(c.bv, boxH()*0.46, mod)+cd+'</span><span class="tp">'+pr+sb+'</span></span></div>';
+      else if(boxH()<12)      /* a 10 mm strip: bars, then name and price on one line */
+        txt = barcodeSVG(c.bv, boxH()*0.45, mod)+'<div class="txt tag flat" '+look+'">'+name+pr+'</div>';
+      else if(boxH()<18)
+        txt = barcodeSVG(c.bv, boxH()*0.32, mod)+'<div class="txt tag low" '+look+'">'+cd+(name||sb ? '<span class="nl">'+name+sb+'</span>' : "")+pr+'</div>';
+      else
+        txt = barcodeSVG(c.bv, boxH()*(hasImg ? 0.26 : 0.36), mod)+'<div class="txt tag" '+look+'">'+cd+name+pr+sb+'</div>';
+    }
   }
   var bcs = "";
-  if(c.bc && c.t) bcs = barcodeSVG(c.t, boxH()*0.90, boxW()*0.96);
+  if(c.bc && c.t) bcs = barcodeSVG(c.t, boxH()*(hasImg ? 0.4 : hasSub ? 0.5 : 0.58), bcFit(c.t, boxW()));
   else if(c.qr)   bcs = qrSVG(c.qr, Math.max(4, Math.min(labelW(), labelH())*0.90));
   var base = mBase(c.m);
   if(!own(HEX, base)) base = "";
@@ -3737,7 +3870,7 @@ function cellHTML(i, c){
               (base ? ", "+cname(base)+" "+t("taggedW") : "");
   return '<div class="'+cls+'" data-i="'+i+'" role="option" aria-selected="'+(sel.has(i)?"true":"false")+
          '" aria-label="'+esc(label)+'" style="border-radius:'+S.g.rad+'mm">'+
-         '<div class="inner '+dir+(rotOn() ? ' rot" style="width:'+labelH()+'mm;height:'+labelW()+'mm"' : '"')+'>'+
+         '<div class="inner '+dir+(c.bv && boxH()>=18 ? " roomy" : "")+(rotOn() ? ' rot" style="width:'+labelH()+'mm;height:'+labelW()+'mm"' : '"')+'>'+
          (textFirst ? txt+img : img+txt)+bcs+'</div>'+
          dot+'<span class="idx">'+(i+1)+'</span></div>';
 }
@@ -3899,7 +4032,27 @@ function syncSelUI(){
   selCount();
 }
 
-function selCount(){ selCountFields(); syncAfterSel(); }
+function selCount(){ selCountFields(); syncAfterSel(); syncCodeRow(); }
+/* the layout choice shows once there is a barcode, on labels wide enough for it */
+function syncCodeRow(){
+  $("codeLayRow").hidden = !$("codeInput").value.trim() || !sideOK();
+  Array.prototype.forEach.call($("codeLaySeg").children, function(b){ press(b, b.dataset.lay===$("codeLay").value); });
+}
+$("codeInput").addEventListener("input", syncCodeRow);
+$("codeLaySeg").addEventListener("click", function(e){
+  var b=e.target.closest(".segb"); if(!b) return;
+  $("codeLay").value=b.dataset.lay;
+  /* labels already written follow at once; the rest get it with Apply */
+  var hit=selArr().filter(function(i){ return (S.cells[i]||{}).bv; });
+  if(hit.length){ mark(); hit.forEach(function(i){ S.cells[i].bl=b.dataset.lay; }); save(); render(); }
+  syncCodeRow();
+});
+$("bcToPrice").addEventListener("click", function(){
+  var v=$("txtInput").value.trim();
+  S.opts.mode="price"; save(); applyMode();
+  if(v && code128(v)){ $("codeInput").value=v; setTxt("", ""); }
+  syncCodeRow(); $("priceInput").focus();
+});
 function selCountFields(){
   var el=$("selCount"), arr=selArr();
   ["applyText","clearCells"].forEach(function(id){
@@ -3928,7 +4081,7 @@ function selCountFields(){
     $("qrInput").value = c.qr || "";
     XF.forEach(function(f){ if(f!=="md" || c.md || !isEmpty(c)) $(X_INPUT[f]).value = c[f] || ""; });
     if(typeof syncChecklist === "function") syncChecklist();
-    var jm = c.qr ? "qr" : (c.bc ? "sku" : (c.p ? "price" : null));
+    var jm = c.qr ? "qr" : (c.bc ? "sku" : (c.p || c.bv ? "price" : null));
     if(!jm && (c.wt || c.ing || c.md || c.ex || c.stg || c.lot || c.nut)) jm = "pack";
     else if(!jm && (c.ph || c.ad)) jm = "addr";
     if(jm && jm !== S.opts.mode){ S.opts.mode = jm; applyMode(); }
@@ -4325,13 +4478,10 @@ $("applyText").addEventListener("click", function(){
   hideIntroNudge();
   var ex=modeExtras();
   var v=$("txtInput").value, sv=$("subInput").value, n=sel.size;
-  if(ex.bc && v && code128(v)===null){ toast(t("tBadBarcode")); return; }
+  var code = ex.bc ? v : (ex.x.bv||"");
+  if(code && code128(code)===null){ toast(t("tBadBarcode")); return; }
   if(ex.qr && !qrBuild(ex.qr)){ toast(t("tQrLong")); return; }
-  var thin=false;
-  if(ex.bc && v){
-    var enc=code128(v);
-    if(enc && (boxW()*0.96)/enc.width < 0.25) thin=true;
-  }
+  var thin = !!code && (ex.bc ? bcFit(code, boxW()) : tagFit(ex.x)) < BC_THIN;
   mark();
   selArr().forEach(function(i){
     var c=S.cells[i]||(S.cells[i]={});
@@ -4389,6 +4539,11 @@ $("applySeq").addEventListener("click", function(){
    second column is a number is a copied header row, not a product. */
 function dropHeaderRow(rows){
   var num = function(v){ return /\d/.test(v||"") && !/[A-Za-zА-Яа-яЁёӨөҮү]/.test(v||""); };
+  if(rows.length>1){
+    /* name, price and barcode in any column order: judged by the whole row */
+    if(rowTag(rows[0].f)) return false;
+    if(rowTag(rows[1].f) && rows[0].f.length>1 && !/\d/.test(rows[0].f.join(""))){ rows.shift(); return true; }
+  }
   if(rows.length>1 && rows[0].p && !num(rows[0].p) && num(rows[1].p)){ rows.shift(); return true; }
   return false;
 }
@@ -4455,10 +4610,14 @@ function fieldLabel(f){
    are recognised anywhere; plain text columns become the address on an
    address job and ingredients then storage on a packaging job. */
 function guessField(colIdx, rows){
-  if(colIdx===0) return "t";
   var vals=rows.map(function(r){ return (r[colIdx]||"").trim(); }).filter(function(v){ return v; });
   var all=function(rx){ return vals.length && vals.every(function(v){ return rx.test(v); }); };
   var mode=S.opts.mode||"plain", taken=mapFields.slice(0, colIdx);
+  if(mode!=="addr" && mode!=="pack" && mode!=="qr"){
+    if(all(/^\d{8,14}$/) && taken.indexOf("bc")<0) return "bc";
+    if(colIdx>0 && taken.indexOf("t")<0 && all(/[A-Za-zА-Яа-яЁёӨөҮү]/)) return "t";
+  }
+  if(colIdx===0) return "t";
   if(all(/^\d+([.,]\d+)?$/) && mode!=="addr") return "p";
   if(all(RX_PHONE) && (mode==="addr" || /[\s\-]/.test(vals[0]))) return "ph";
   if(all(RX_DATE)) return taken.indexOf("md")<0 ? "md" : (taken.indexOf("ex")<0 ? "ex" : "ignore");
@@ -4528,10 +4687,11 @@ function renderMapSamples(){
   $("mapPreview").insertAdjacentHTML("beforeend", h);
 }
 function updateMapWarn(){
-  var n=mapFields.filter(function(f){ return f==="t"||f==="bc"||f==="qr"; }).length;
-  $("mapWarn").hidden = n<=1;
+  var n=function(f){ return mapFields.filter(function(x){ return x===f; }).length; };
+  var bad = n("t")>1 || n("bc")>1 || n("qr")>1 || (n("qr") && (n("t") || n("bc")));
+  $("mapWarn").hidden = !bad;
   $("mapWarn").textContent = t("mapWarnDup");
-  $("mapApplyBtn").disabled = n>1;
+  $("mapApplyBtn").disabled = !!bad;
 }
 $("mapColsBtn").addEventListener("click", openMapDlg);
 $("mapHeader").addEventListener("change", function(){
@@ -4558,11 +4718,14 @@ $("mapApplyBtn").addEventListener("click", function(){
   });
   if(!expanded.length){ toast(t("tMapEmpty")); return; }
   var rep=$("listRepeat").checked, used=0, skippedBc=0;
+  /* a barcode column next to a name or a price column makes price tags */
+  var tags = mapFields.indexOf("bc")>=0 && (mapFields.indexOf("t")>=0 || mapFields.indexOf("p")>=0);
   mark();
   selArr().forEach(function(idx,k){
     if(k>=expanded.length && !rep) return;
     var row=expanded[rep ? (k%expanded.length) : k];
     var cell=S.cells[idx]||(S.cells[idx]={});
+    if(tags){ cell.bc=0; cell.qr=""; cell.bv=""; if(mapFields.indexOf("t")<0){ cell.t=""; delete cell.rt; } }
     mapFields.forEach(function(f,colIdx){
       if(f==="ignore"||f==="copies") return;
       var val=(row[colIdx]||"").trim();
@@ -4570,6 +4733,7 @@ $("mapApplyBtn").addEventListener("click", function(){
       if(f==="t"){ cell.t=val; delete cell.rt; }
       else if(f==="p") cell.p=val;
       else if(f==="s") cell.s=val;
+      else if(f==="bc" && tags){ if(code128(val)!==null) cell.bv=val; else skippedBc++; }
       else if(f==="bc"){ cell.t=val; delete cell.rt; if(code128(val)!==null) cell.bc=1; else skippedBc++; }
       else if(f==="qr"){ cell.t=val; delete cell.rt; cell.qr=val; }
       else if(f==="md"||f==="ex") cell[f]=normDate(val);
@@ -5345,6 +5509,8 @@ var TEMPLATES = {
     {name:"tplFolder", preset:"s-100x55", rot:1, mn:{t:"2026\nСанхүүгийн баримт"}, en:{t:"2026\nReceipts"}}
   ],
   price: [
+    {name:"tplTag", preset:"s-50x40", mn:{t:"Эрэгтэй цамц", p:"45000", bv:"2000450017"}, en:{t:"Men's shirt", p:"45000", bv:"2000450017"}},
+    {name:"tplTagSide", preset:"s-100x55", mn:{t:"Өвлийн гутал", p:"160000", s:"Хар, 38", bv:"20938", bl:"1"}, en:{t:"Winter boots", p:"160000", s:"Black, 38", bv:"20938", bl:"1"}},
     {name:"tplClothes", preset:"s-100x55", mn:{t:"Эрэгтэй цамц", p:"45000", s:"Хэмжээ: M"}, en:{t:"Men's shirt", p:"45000", s:"Size: M"}},
     {name:"tplGrocery", preset:"s-32x15", mn:{t:"Талх", p:"2500"}, en:{t:"Bread", p:"2500"}}
   ],
@@ -5389,7 +5555,7 @@ $("tplRow").addEventListener("click", function(e){
   if(!fresh){
     setTxt(c.t, ""); $("priceInput").value = c.p || ""; $("subInput").value = c.s || ""; $("qrInput").value = c.qr || "";
     XF.forEach(function(f){ $(X_INPUT[f]).value = c[f] || ""; });
-    syncChecklist();
+    syncChecklist(); syncCodeRow();
     toast(t("tTplLoaded",{name: t(tp.name)}));
     return;
   }
