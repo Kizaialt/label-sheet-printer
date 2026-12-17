@@ -540,17 +540,22 @@ details.sub .subbody{display:flex;flex-direction:column;gap:var(--s-3);padding:0
 .cell .bc{display:block;max-width:100%;flex:0 0 auto;overflow:visible}
 /* a price tag with a barcode: bars, number, name, big price - or, on labels
    wide enough, the price beside the bars */
+.cell .txt.tag{overflow:visible}
 .cell .tag .cd{display:block;font-size:.72em;font-weight:500;line-height:1.1;letter-spacing:.03em}
 .cell .tag .pr{font-size:1.8em;white-space:nowrap}
 .cell .tag.flat{display:flex;align-items:baseline;justify-content:center;gap:.5em}
 .cell .tag.flat .nm{min-width:0}
 .cell .tag.flat .pr{font-size:1.4em}
-/* 15 mm labels: the small line runs on after the name, everything sits tighter */
+/* 15 and 19 mm labels: the small line runs on after the name, everything sits tighter */
 .cell .tag.low .cd{font-size:.68em;line-height:1.05}
 .cell .tag.low .nl{display:block;line-height:1.08}
 .cell .tag.low .nl .nm,.cell .tag.low .nl .sb{display:inline}
 .cell .tag.low .nl .sb{margin-left:.45em}
 .cell .tag.low .pr{font-size:1.55em;line-height:1}
+/* a name too long even at the smallest size loses its end, never the price.
+   The padding is room for the dots: the browser adds them to a centred line
+   without centring it again. */
+.cell .tag.cut>.nm,.cell .tag.cut .nl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--cut);overflow:hidden;white-space:normal;padding:0 .7em;margin:0 -.7em}
 /* sized against the price, the one part that has to fit beside the bars */
 .cell .tag.side{text-align:left}
 .cell .tag.side .nm{font-size:1.4em;line-height:1.1}
@@ -2800,6 +2805,9 @@ var A4 = {pw:210, ph:297};
    not a hardcoded entry here. */
 var BUILTIN = [
   {id:"s-32x15",  w:32,  h:15, cols:6,rows:17,mt:5,mr:4,mb:5,ml:4,gx:2,gy:2,rad:1.5},
+  /* 78 sheet, owner measured 2026-12-17: 4 mm left/right, 2 mm gaps both ways, 12 and 13 mm at the ends.
+     13 x 19 + 12 x 2 = 271, 297 - 271 = 26, so the design is 13 mm top and bottom; the 12 is cutting drift. */
+  {id:"s-32x19",  w:32,  h:19, cols:6,rows:13,mt:13,mr:4,mb:13,ml:4,gx:2,gy:2,rad:1.5},
   /* 144 sheet, owner 2026-10-26: 5.5 mm top/bottom (sums to 297), 10 mm left/right, 2 mm gaps (6x30 + 5x2 = 190, so the row sums to 210) */
   {id:"s-30x10",  w:30,  h:10, cols:6,rows:24,mt:5.5,mr:10,mb:5.5,ml:10,gx:2,gy:2,rad:1.5},
   /* 28 sheet, owner 2026-10-27: 4 x 7 boxes of 50 x 40 mm. Outer edges: 3.5 mm left/right (4 x 50 + 3 x 1 = 203, 210 - 203 = 7),
@@ -3851,7 +3859,7 @@ function cellHTML(i, c){
               barcodeSVG(c.bv, boxH()*0.46, mod)+cd+'</span><span class="tp">'+pr+sb+'</span></span></div>';
       else if(boxH()<12)      /* a 10 mm strip: bars, then name and price on one line */
         txt = barcodeSVG(c.bv, boxH()*0.45, mod)+'<div class="txt tag flat" '+look+'">'+name+pr+'</div>';
-      else if(boxH()<18)
+      else if(boxH()<22)
         txt = barcodeSVG(c.bv, boxH()*0.32, mod)+'<div class="txt tag low" '+look+'">'+cd+(name||sb ? '<span class="nl">'+name+sb+'</span>' : "")+pr+'</div>';
       else
         txt = barcodeSVG(c.bv, boxH()*(hasImg ? 0.26 : 0.36), mod)+'<div class="txt tag" '+look+'">'+cd+name+pr+sb+'</div>';
@@ -3951,7 +3959,12 @@ function availBox(t){
   }
   return {w:Math.max(4,w), h:Math.max(4,h)};
 }
-var FIT_FLOOR=5;
+var FIT_FLOOR=5, fitCut={};
+/* how many lines of the name a barcode price tag has room for */
+function cutName(el, lines){
+  if(!lines) return;
+  el.classList.add("cut"); el.style.setProperty("--cut", lines);
+}
 function autofit(){
   /* Local element is named txtEl, not t - autofit() runs long after t()
      (the translation lookup) is declared, and a plain "var t" here would
@@ -3970,6 +3983,7 @@ function autofit(){
              st.b?1:0, st.up?1:0, (c.img?1:0), st.lay, st.is].join("|");
     if(fitCache[key] !== undefined){
       txtEl.style.fontSize=fitCache[key]+"pt";
+      cutName(txtEl, fitCut[key]);
       if(fitCache[key]<=FIT_FLOOR) hitFloor=true;
       continue;
     }
@@ -4009,8 +4023,11 @@ function autofit(){
        failed, so best never moved off its start value). Worth a one-time
        nudge either way, since a caption this small is unreadable. */
     if(best<=FIT_FLOOR) hitFloor=true;
-    fitCache[key]=best;
+    fitCache[key]=best; fitCut[key]=0;
     txtEl.style.fontSize=best+"pt";
+    if(best<=FIT_FLOOR && txtEl.classList.contains("tag")){
+      for(k=8;k>0 && txtEl.scrollHeight>av.h+2;k--) cutName(txtEl, fitCut[key]=k);
+    }
   }
   if(hitFloor) toast(t("tTextTooSmall"));
 }
@@ -5515,7 +5532,7 @@ var TEMPLATES = {
     {name:"tplFolder", preset:"s-50x40", rot:1, mn:{t:"2026\nСанхүүгийн баримт"}, en:{t:"2026\nReceipts"}}
   ],
   price: [
-    {name:"tplTag", preset:"s-50x40", mn:{t:"Эрэгтэй цамц", p:"45000", bv:"2000450017"}, en:{t:"Men's shirt", p:"45000", bv:"2000450017"}},
+    {name:"tplTag", preset:"s-32x19", mn:{t:"Эрэгтэй цамц", p:"45000", bv:"2000450017"}, en:{t:"Men's shirt", p:"45000", bv:"2000450017"}},
     {name:"tplTagSide", preset:"s-50x40", mn:{t:"Өвлийн гутал", p:"160000", s:"Хар, 38", bv:"20938", bl:"1"}, en:{t:"Winter boots", p:"160000", s:"Black, 38", bv:"20938", bl:"1"}},
     {name:"tplClothes", preset:"s-50x40", mn:{t:"Эрэгтэй цамц", p:"45000", s:"Хэмжээ: M"}, en:{t:"Men's shirt", p:"45000", s:"Size: M"}},
     {name:"tplGrocery", preset:"s-32x15", mn:{t:"Талх", p:"2500"}, en:{t:"Bread", p:"2500"}}
