@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noai, noimageai">
 <title>Naald.mn — A4 наалддаг цаас</title>
-<meta name="description" content="Бэлэн зүсэлттэй A4 наалддаг цаас. 5 хэмжээтэй, 10/50/100 хуудастай багцаар зарна. Шошгоо үнэгүй naald.mn програмаар хийгээд гэрийнхээ лазер эсвэл бэхэн принтерээр хэвлэнэ. Улаанбаатар болон орон нутагт хүргэнэ.">
+<meta name="description" content="Бэлэн зүсэлттэй A4 наалддаг цаас. 4 хэмжээтэй, 10/50/100 хуудастай багцаар зарна. Шошгоо үнэгүй naald.mn програмаар хийгээд гэрийнхээ лазер эсвэл бэхэн принтерээр хэвлэнэ. Улаанбаатар болон орон нутагт хүргэнэ.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%236B2BD9'/%3E%3Cpath transform='translate(22 22) scale(.56)' d='M18 88Q12 88 12 82L12 18Q12 12 18 12L32 12Q36 12 38.22 15.33L62.89 52.34Q64 54 64 52L64 16Q64 12 68 12L82 12Q88 12 88 18L88 61Q88 64 85.88 66.12L66.12 85.88Q64 88 62.34 85.5L37.11 47.66Q36 46 36 48L36 84Q36 88 32 88Z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,7 +78,7 @@ section{padding:72px 0}
 }
 
 /* sizes */
-.sizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:34px}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:34px}
 .size{border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;display:flex;flex-direction:column;gap:12px;position:relative;background:#fff}
 .size .sheet{width:84px;height:119px;margin:2px auto 4px;background:#fff;border:1px solid #CFC8DC;border-radius:2px;display:grid;gap:1.2px;padding:3px 2.4px}
 .size .sheet i{background:var(--lav);border-radius:1px}
@@ -90,8 +90,7 @@ section{padding:72px 0}
 .size .lbl b{color:var(--p);font-size:16px}
 .size .lbl small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
 .badge{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--pink);border-radius:999px;padding:3px 8px}
-@media (max-width:1000px){ .sizes{grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media (max-width:620px){ .sizes{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:820px){ .sizes{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
 /* prices */
 .prices{background:var(--soft)}
@@ -208,7 +207,7 @@ footer .copy{flex-basis:100%;font-size:13px}
 </div>
 <ul class="facts">
 <li>Лазер, бэхэн принтерт тохирно</li>
-<li>5 хэмжээ</li>
+<li>4 хэмжээ</li>
 <li>50 хуудаснаас эхлэн Улаанбаатарт хүргэлт үнэгүй</li>
 </ul>
 </div>
@@ -321,8 +320,8 @@ var SIZES = [
   {id:"30x10",  w:30,  h:10, per:144, cols:6, rows:24, isNew:true,  use:"Жижиг үнийн шошго, кабель, сургуулийн хэрэгсэл"},
   {id:"32x15",  w:32,  h:15, per:102, cols:6, rows:17, isNew:false, use:"Үнийн шошго, баркод, жижиг лого"},
   {id:"32x19",  w:32,  h:19, per:78,  cols:6, rows:13, isNew:true,  use:"Баркодтой үнийн шошго, агуулахын шошго"},
-  {id:"50x40",  w:50,  h:40, per:28,  cols:4, rows:7,  isNew:true,  use:"Савлагааны шошго, лого, QR код"},
-  {id:"100x55", w:100, h:55, per:10,  cols:2, rows:5,  isNew:false, use:"Хүргэлтийн хаяг, том савлагааны шошго"}
+  {id:"50x40",  w:50,  h:40, per:28,  cols:4, rows:7,  isNew:true,  use:"Савлагааны шошго, хүргэлтийн хаяг, QR код"}
+  /* not in stock since 2026-12-17: {id:"100x55", w:100, h:55, per:10, cols:2, rows:5, isNew:false, use:"Хүргэлтийн хаяг, том савлагааны шошго"} */
 ];
 var PACKS = [
   {n:10,  price:12000, color:"#007FAF", name:"Туршилтын", forWho:"Анх удаа туршиж үзэхэд, гэрийн хэрэглээнд"},

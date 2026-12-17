@@ -2804,8 +2804,7 @@ var BUILTIN = [
   {id:"s-30x10",  w:30,  h:10, cols:6,rows:24,mt:5.5,mr:10,mb:5.5,ml:10,gx:2,gy:2,rad:1.5},
   /* 28 sheet, owner 2026-10-27: 4 x 7 boxes of 50 x 40 mm. Outer edges: 3.5 mm left/right (4 x 50 + 3 x 1 = 203, 210 - 203 = 7),
      2.5 mm top/bottom (7 x 40 + 6 x 2 = 292, 297 - 292 = 5) */
-  {id:"s-50x40",  w:50,  h:40, cols:4,rows:7, mt:2.5,mr:3.5,mb:2.5,ml:3.5,gx:1,gy:2,rad:1.5},
-  {id:"s-100x55", w:100, h:55, cols:2,rows:5, mt:7,mr:4,mb:7,ml:4,gx:2,gy:2,rad:1.5}
+  {id:"s-50x40",  w:50,  h:40, cols:4,rows:7, mt:2.5,mr:3.5,mb:2.5,ml:3.5,gx:1,gy:2,rad:1.5}
 ];
 BUILTIN.forEach(function(b){ b.pw=A4.pw; b.ph=A4.ph; });
 function presetName(p){
@@ -3204,6 +3203,7 @@ function sharePayload(){
    without it such a sheet opened on the default 32x15 grid, its labels
    scattered. It opens as an unsaved custom size. */
 var RETIRED = [
+  {id:"s-100x55", cols:2,rows:5, mt:7,mr:4,mb:7,ml:4,gx:2,gy:2,rad:1.5},   /* not in stock since 2026-12-17 */
   {id:"s-38x21",  cols:5,rows:13,mt:10.7,mr:4.75,mb:10.7,ml:4.75,gx:2.5,gy:0,rad:1.5},
   {id:"s-48x25",  cols:4,rows:10,mt:21.5,mr:8,mb:21.5,ml:8,gx:0,gy:0,rad:1.5},
   {id:"s-63x38",  cols:3,rows:7, mt:15.15,mr:7.25,mb:15.15,ml:7.25,gx:2.5,gy:0,rad:2},
@@ -3859,7 +3859,11 @@ function cellHTML(i, c){
   }
   var bcs = "";
   if(c.bc && c.t) bcs = barcodeSVG(c.t, boxH()*(hasImg ? 0.4 : hasSub ? 0.5 : 0.58), bcFit(c.t, boxW()));
-  else if(c.qr)   bcs = qrSVG(c.qr, Math.max(4, Math.min(labelW(), labelH())*0.90));
+  else if(c.qr){
+    /* on a label with room for both, the code leaves the words a readable size */
+    var qs=Math.min(labelW(), labelH());
+    bcs = qrSVG(c.qr, Math.max(4, qs*((hasTxt || hasPrice || hasSub) && qs>=30 ? 0.68 : 0.90)));
+  }
   var base = mBase(c.m);
   if(!own(HEX, base)) base = "";
   var dot = base
@@ -5110,6 +5114,8 @@ function syncPresetSel(){
     h += '<option value="'+esc(p.id)+'">'+esc(presetName(p))+(p.custom?" \u2605":"")+'</option>';
   });
   if(S.presetId==="custom") h += '<option value="custom">'+esc(t("customUnsaved"))+'</option>';
+  else if(!byId(allPresets(), S.presetId))     /* saved on a size that has since left the list: keep showing it */
+    h += '<option value="'+esc(S.presetId)+'">'+esc(t("sizeFmt",{w:Math.round(labelW()), h:Math.round(labelH()), c:S.g.cols, r:S.g.rows, n:count()}))+'</option>';
   $("presetSel").innerHTML=h; $("presetSel").value=S.presetId;
   $("delPreset").disabled = !(S.custom||[]).some(function(p){ return p.id===S.presetId; });
 }
@@ -5451,7 +5457,7 @@ function hidePrintNudge(){
 $("printBtn").addEventListener("click", hidePrintNudge);
 
 var seededJSON = null;   /* the last sample written into A1 by a card or template */
-var PRESET_FOR_MODE = {plain:"s-32x15", price:"s-32x15", sku:"s-100x55", qr:"s-100x55", addr:"s-100x55", pack:"s-100x55"};
+var PRESET_FOR_MODE = {plain:"s-32x15", price:"s-32x15", sku:"s-32x15", qr:"s-50x40", addr:"s-50x40", pack:"s-50x40"};
 var EXAMPLES = {en: {
   plain: {t:"T-shirt"},
   price: {t:"T-shirt", p:"15000"},
@@ -5506,34 +5512,34 @@ var TEMPLATES = {
   plain: [
     {name:"tplSchool", preset:"s-32x15", mn:{t:"Тэмүүлэн\n3А анги"}, en:{t:"Temuulen\nClass 3A"}},
     {name:"tplSpice", preset:"s-32x15", mn:{t:"Давс"}, en:{t:"Salt"}},
-    {name:"tplFolder", preset:"s-100x55", rot:1, mn:{t:"2026\nСанхүүгийн баримт"}, en:{t:"2026\nReceipts"}}
+    {name:"tplFolder", preset:"s-50x40", rot:1, mn:{t:"2026\nСанхүүгийн баримт"}, en:{t:"2026\nReceipts"}}
   ],
   price: [
     {name:"tplTag", preset:"s-50x40", mn:{t:"Эрэгтэй цамц", p:"45000", bv:"2000450017"}, en:{t:"Men's shirt", p:"45000", bv:"2000450017"}},
-    {name:"tplTagSide", preset:"s-100x55", mn:{t:"Өвлийн гутал", p:"160000", s:"Хар, 38", bv:"20938", bl:"1"}, en:{t:"Winter boots", p:"160000", s:"Black, 38", bv:"20938", bl:"1"}},
-    {name:"tplClothes", preset:"s-100x55", mn:{t:"Эрэгтэй цамц", p:"45000", s:"Хэмжээ: M"}, en:{t:"Men's shirt", p:"45000", s:"Size: M"}},
+    {name:"tplTagSide", preset:"s-50x40", mn:{t:"Өвлийн гутал", p:"160000", s:"Хар, 38", bv:"20938", bl:"1"}, en:{t:"Winter boots", p:"160000", s:"Black, 38", bv:"20938", bl:"1"}},
+    {name:"tplClothes", preset:"s-50x40", mn:{t:"Эрэгтэй цамц", p:"45000", s:"Хэмжээ: M"}, en:{t:"Men's shirt", p:"45000", s:"Size: M"}},
     {name:"tplGrocery", preset:"s-32x15", mn:{t:"Талх", p:"2500"}, en:{t:"Bread", p:"2500"}}
   ],
   sku: [
     {name:"tplStock", preset:"s-32x15", mn:{t:"SKU-001", bc:1}, en:{t:"SKU-001", bc:1}},
-    {name:"tplShelf", preset:"s-100x55", mn:{t:"A-01-03", bc:1, s:"Тавиур A · 1-р эгнээ"}, en:{t:"A-01-03", bc:1, s:"Rack A · Row 1"}}
+    {name:"tplShelf", preset:"s-50x40", mn:{t:"A-01-03", bc:1, s:"Тавиур A · 1-р эгнээ"}, en:{t:"A-01-03", bc:1, s:"Rack A · Row 1"}}
   ],
   qr: [
-    {name:"tplFb", preset:"s-100x55", mn:{t:"Манай хуудас", qr:"https://facebook.com/manai.delguur"}, en:{t:"Find us on Facebook", qr:"https://facebook.com/our.shop"}},
-    {name:"tplWifi", preset:"s-100x55", mn:{t:"Wi-Fi", qr:"WIFI:T:WPA;S:Manai-WiFi;P:nuuts-ug;;", s:"Сүлжээ: Manai-WiFi"}, en:{t:"Wi-Fi", qr:"WIFI:T:WPA;S:Our-WiFi;P:password;;", s:"Network: Our-WiFi"}}
+    {name:"tplFb", preset:"s-50x40", mn:{t:"Манай хуудас", qr:"https://facebook.com/manai.delguur"}, en:{t:"Find us on Facebook", qr:"https://facebook.com/our.shop"}},
+    {name:"tplWifi", preset:"s-50x40", mn:{t:"Wi-Fi", qr:"WIFI:T:WPA;S:Manai-WiFi;P:nuuts-ug;;", s:"Сүлжээ: Manai-WiFi"}, en:{t:"Wi-Fi", qr:"WIFI:T:WPA;S:Our-WiFi;P:password;;", s:"Network: Our-WiFi"}}
   ],
   addr: [
-    {name:"tplShip", preset:"s-100x55", mn:{t:"Бат-Эрдэнэ", ph:"9900-0001", ad:"БЗД, 3-р хороо, 15-р байр"}, en:{t:"Bat-Erdene", ph:"9900-0001", ad:"Bayanzurkh, 3rd khoroo, bldg 15"}},
+    {name:"tplShip", preset:"s-50x40", mn:{t:"Бат-Эрдэнэ", ph:"9900-0001", ad:"БЗД, 3-р хороо, 15-р байр"}, en:{t:"Bat-Erdene", ph:"9900-0001", ad:"Bayanzurkh, 3rd khoroo, bldg 15"}},
     {name:"tplSender", preset:"s-32x15", mn:{t:"Илгээгч: Манай дэлгүүр", ph:"9900-0000"}, en:{t:"From: Our Shop", ph:"9900-0000"}}
   ],
   pack: [
-    {name:"tplHoney", preset:"s-100x55", period:"1y", mn:{t:"Зөгийн бал", wt:"500 гр", ing:"Байгалийн цэцгийн бал 100%", stg:"Хуурай, сэрүүн газар"},
+    {name:"tplHoney", preset:"s-50x40", period:"1y", mn:{t:"Зөгийн бал", wt:"500 гр", ing:"Байгалийн цэцгийн бал 100%", stg:"Хуурай, сэрүүн газар"},
       en:{t:"Honey", wt:"500 g", ing:"Natural flower honey 100%", stg:"Store in a cool, dry place"}},
-    {name:"tplBakery", preset:"s-100x55", period:"3d", mn:{t:"Үхрийн нүдтэй бялуу", wt:"400 гр", ing:"Гурил, өндөг, цөцгийн тос, элсэн чихэр, үхрийн нүд", stg:"+2…+6°C-д"},
+    {name:"tplBakery", preset:"s-50x40", period:"3d", mn:{t:"Үхрийн нүдтэй бялуу", wt:"400 гр", ing:"Гурил, өндөг, цөцгийн тос, элсэн чихэр, үхрийн нүд", stg:"+2…+6°C-д"},
       en:{t:"Blackcurrant cake", wt:"400 g", ing:"Flour, eggs, butter, sugar, blackcurrant", stg:"Keep refrigerated at +2…+6°C"}},
-    {name:"tplJam", preset:"s-100x55", rot:1, period:"6m", mn:{t:"Чацарганы чанамал", wt:"350 гр", ing:"Чацаргана, элсэн чихэр", stg:"Нээсний дараа хөргөгчинд"},
+    {name:"tplJam", preset:"s-50x40", rot:1, period:"6m", mn:{t:"Чацарганы чанамал", wt:"350 гр", ing:"Чацаргана, элсэн чихэр", stg:"Нээсний дараа хөргөгчинд"},
       en:{t:"Sea buckthorn jam", wt:"350 g", ing:"Sea buckthorn, sugar", stg:"Refrigerate after opening"}},
-    {name:"tplSoap", preset:"s-100x55", mn:{t:"Гар хийцийн саван", wt:"100 гр", ing:"Ямааны сүү, кокосын тос, лавандын тос"},
+    {name:"tplSoap", preset:"s-50x40", mn:{t:"Гар хийцийн саван", wt:"100 гр", ing:"Ямааны сүү, кокосын тос, лавандын тос"},
       en:{t:"Handmade soap", wt:"100 g", ing:"Goat milk, coconut oil, lavender oil"}}
   ]
 };
