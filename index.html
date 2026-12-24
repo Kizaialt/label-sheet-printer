@@ -303,6 +303,7 @@ details.sub[open]>summary::after{transform:rotate(225deg) translate(-1px,-1px)}
 details.sub .subbody{display:flex;flex-direction:column;gap:var(--s-3);padding:0 10px 10px}
 .row{display:flex;gap:var(--s-2);align-items:center}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.g2>div{min-width:0}   /* the two date boxes pushed the packaging form past the panel */
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2)}
 .hint{font-size:var(--fs-micro);line-height:1.6;color:var(--ink-3)}
@@ -739,15 +740,15 @@ details.sub .subbody{display:flex;flex-direction:column;gap:var(--s-3);padding:0
 .obWrap[hidden]{display:none}
 .obModal{
   position:relative;width:min(92vw,560px);max-height:88vh;overflow:auto;
-  padding:0 0 26px;border-radius:18px;
+  padding:0 0 12px;border-radius:18px;
   background:var(--panel);border:1px solid var(--line-2);
   box-shadow:0 20px 60px rgba(0,0,0,.35);
   display:flex;flex-direction:column;align-items:center;text-align:center;
 }
 /* The cover's purple panel with its outlined die-cut grid, in miniature. */
 .obHero{
-  position:relative;align-self:stretch;overflow:hidden;
-  padding:30px 32px 26px;background:var(--brand);color:var(--on-brand);text-align:left;
+  position:relative;align-self:stretch;overflow:hidden;flex:none;   /* or a short window cuts the title in half */
+  padding:24px 32px 20px;background:var(--brand);color:var(--on-brand);text-align:left;
 }
 .obMotif{
   position:absolute;right:-8px;top:-4px;pointer-events:none;
@@ -763,13 +764,20 @@ details.sub .subbody{display:flex;flex-direction:column;gap:var(--s-3);padding:0
 .obClose:focus-visible{outline-color:#fff}
 .obTitle{position:relative;font-family:var(--font-brand);font-size:26px;font-weight:700;color:var(--on-brand);letter-spacing:-.01em;margin:0}
 .obSub{position:relative;font-size:var(--fs-body);color:var(--brand-tint);margin:6px 0 0}
+/* most visitors come from a phone and a video: the first thing on screen also says what is for sale */
+.obBuy{
+  position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:40px;padding:0 16px;
+  border-radius:var(--r-pill);background:#fff;color:#4C1D95;font-size:15px;font-weight:600;text-decoration:none;
+}
+.obBuy:hover{background:var(--brand-tint)}
+.obBuy:focus-visible{outline-color:#fff}
 .obGrid{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px;width:calc(100% - 64px);
-  margin-top:22px;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;width:calc(100% - 64px);
+  margin-top:18px;
 }
 .obCard{
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:16px 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px;border:1px solid var(--line-2);border-radius:var(--r-2);
   background:var(--panel);cursor:pointer;text-align:center;
   transition:border-color var(--t) var(--ease),background var(--t) var(--ease);
 }
@@ -793,7 +801,7 @@ details.sub .subbody{display:flex;flex-direction:column;gap:var(--s-3);padding:0
 .obp-pack{align-items:flex-start !important;padding:0 7px;box-sizing:border-box;text-align:left}
 .obp-pack b{font-size:9px;font-weight:700;display:block}
 .obp-pack em{font-style:normal;font-size:5.5px;line-height:1.2;display:block}
-.obSkipRow{margin-top:20px}
+.obSkipRow{margin-top:10px}
 .obSkipBtn{
   background:transparent;border:none;padding:0 12px;min-height:44px;cursor:pointer;
   font-size:var(--fs-micro);color:var(--ink-3);text-decoration:underline;
@@ -905,7 +913,11 @@ details.tool details.sub{background:var(--panel)}
 .chipsBreak{flex-basis:100%;height:0}
 
 /* the bar's own two buttons never wrap; the banner above them is one compact strip */
-.applybar .g2>.btn{white-space:nowrap}
+.applybar .g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.applybar .g2>.btn{white-space:nowrap;padding:0 8px}
+/* a list is waiting to be used: one button, and it says so */
+.applybar.list .g2{grid-template-columns:1fr}
+.applybar.list #clearCells{display:none}
 .applybar .fillBanner{padding:8px 10px;gap:6px 10px;font-size:var(--fs-micro);line-height:1.4}
 .applybar .fillBanner .btn{min-height:36px;height:36px;font-size:var(--fs-micro);padding:0 12px}
 .nextBtn{margin-bottom:var(--s-3);gap:8px;border:1px dashed var(--accent);color:var(--brand);background:var(--panel);font-weight:600}
@@ -1484,6 +1496,7 @@ details.tool details.sub{background:var(--panel)}
       <svg class="obMotif" width="300" height="150" aria-hidden="true"><defs><pattern id="obCells" width="46" height="25" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="40" height="19" rx="3" fill="none" stroke="#ffffff" stroke-opacity=".34" stroke-width="1.5"></rect></pattern></defs><rect width="100%" height="100%" fill="url(#obCells)"></rect></svg>
       <h2 class="obTitle" id="obH" data-i18n="obTitle">What are you making?</h2>
       <p class="obSub" data-i18n="obSub">You can change this later.</p>
+      <a class="obBuy" id="obBuy" href="home/"><span data-i18n="obBuy">Need paper? From 12,000&#8366;</span><span aria-hidden="true">&rarr;</span></a>
     </div>
     <div class="obGrid" id="obGrid">
       <button type="button" class="obCard" data-mode="plain">
@@ -1901,7 +1914,10 @@ var STR = {
   tModeSet:     "«{lbl}» болголоо",
   tPresetAuto:  "{name} цаасыг сонголоо. Өөр цаастай бол дээрх жагсаалтаас сольж болно.",
   tPresetLost:  "{n} шошго энэ хэмжээнд багтаагүй тул устлаа.",
-  introNudge:   "Жишээг өөрийнхөө бараагаар солиод «Сонгосонд бичих» дараарай.",
+  introNudge:   "Жишээний оронд өөрийнхөө барааг бичээрэй. Шошгон дээр шууд гарна.",
+  obBuy:        "Цаас хэрэгтэй юу? 12,000₮-өөс",
+  tBoxesEmpty:  "Эхлээд шошгоны текстээ бичээрэй",
+  dlgSampleText:"Хуудсан дээр зөвхөн жишээ шошго байна. Хэвлэхээсээ өмнө өөрийнхөө текстийг бичээрэй.",
   printNudge:   "Бэлэн болсон бол «Хэвлэх» товчийг дараарай.",
   lblSize: "Үсгийн хэмжээ (pt)",
   lblSizeSel: "Шошгоны хэмжээ (цаас нь үргэлж A4, 210 × 297 mm)",
@@ -2368,7 +2384,10 @@ var STR_EN = {
   tModeSet: "Switched to “{lbl}”",
   tPresetAuto: "Switched to {name} paper. Using different paper? Change it in the picker at the top.",
   tPresetLost: "{n} labels didn't fit this size and were removed.",
-  introNudge: "Replace the example with your own, then press “Write to selected”.",
+  introNudge: "Type your own over the example. It shows on the label straight away.",
+  obBuy: "Need paper? From 12,000₮",
+  tBoxesEmpty: "Type the label text first",
+  dlgSampleText: "Only the example label is on this sheet. Type your own before you print.",
   printNudge: "When it's ready, press “Print”.",
   lblSize: "Text size (pt)",
   lblSizeSel: "Label size — the paper is always A4, 210 × 297 mm",
@@ -3096,7 +3115,7 @@ function cleanCustom(list){
     return o;
   });
 }
-var DEF_OPTS = {guides:false, idx:true, printMarkers:false, theme:"light", ox:0, oy:0, mode:"plain", noPrintDlg:0, onboardSkipped:0, introNudgeSeen:0, printNudgeSeen:0, lang:"mn",
+var DEF_OPTS = {guides:false, idx:true, printMarkers:false, theme:"light", ox:0, oy:0, mode:"plain", noPrintDlg:0, onboardSkipped:0, introNudgeSeen:0, printNudgeSeen:0, sampleOn:0, lang:"mn",
                 toolsOpen:0, fmtOpen:0, paperChosen:0, flip:0};
 function cleanOpts(o){
   var out = Object.assign({}, DEF_OPTS), k;
@@ -3279,7 +3298,7 @@ function linkCode(){
    everything, and Undo could not bring any of that back.) One Undo returns
    the sheet that was open before. */
 function applySharedState(obj){
-  mark();
+  mark(); draft=false; S.opts.sampleOn=0;
   S.pages = obj.pages; S.g = obj.g; S.presetId = obj.presetId;
   usePage(obj.page);
   resize(S);
@@ -3761,16 +3780,31 @@ function render(){
   $("aiPromptText").value = aiPrompt();
   autofit();
   pageUI();
+  syncSheetState();
+  syncSelUI();
+  drawSwatchCounts();
+  syncToolBadges();
+}
+/* what the panel offers depends on what is on the sheet */
+function syncSheetState(){
   var virgin = !S.cells.some(function(c){ return c && (!isEmpty(c) || c.m); });
   $("blank").classList.toggle("on", virgin);
   $("filterSub").hidden = virgin;
   if(virgin) $("filterSub").open = false;
   syncFillBanner();
-  syncSelUI();
-  drawSwatchCounts();
-  syncToolBadges();
   /* sample chips belong to a fresh sheet; once real labels exist they only take room */
   $("tplRow").hidden = !((sheetWhollyBlank() || sheetIsOnboardSeedOnly()) && S.pages.length===1);
+}
+/* Repaints only the labels that changed. Typing goes through here: render()
+   reloads the boxes, which would move the caret on every letter. */
+function renderCells(arr){
+  var sheet=$("sheet");
+  arr.forEach(function(i){ if(sheet.children[i]) sheet.children[i].outerHTML = cellHTML(i, S.cells[i]||{}); });
+  autofit(arr);
+  $("blank").classList.toggle("on", !S.cells.some(function(c){ return c && (!isEmpty(c) || c.m); }));
+  /* the banner may go while somebody types, but never arrive: it slid under the
+     pointer on its way to the price box and that click filled the whole sheet */
+  if(!$("fillAllBanner").hidden) syncFillBanner();
 }
 /* The exact failure the whole product exists to prevent: choosing a job
    card seeds ONE example label, and if she prints right there she burns
@@ -3783,14 +3817,31 @@ var fillBannerDismissed = false;
 function filledCount(){ return S.cells.filter(function(c){ return !isEmpty(c); }).length; }
 function syncFillBanner(){
   var total=count(), filled=filledCount();
-  var show = filled===1 && total>1 && !fillBannerDismissed;
+  var show = filled===1 && total>1 && !fillBannerDismissed && !sampleIsOn();
   $("fillAllBanner").hidden = !show;
   if(show) $("fillAllBannerText").textContent = t("fillAllBannerText",{total:total});
 }
+/* Copies the label that is written, whichever label happens to be selected.
+   It used to copy the boxes: with an empty label selected those are empty,
+   and one press wiped the sheet. */
 function fillAllSame(){
-  if(!count()) return;
-  selectAll(); syncSelUI();
-  $("applyText").click();
+  commitDraft();
+  var src=-1, i, n=count();
+  for(i=0;i<n && src<0;i++) if(!isEmpty(S.cells[i])) src=i;
+  if(src<0) return;
+  mark();
+  var copy=JSON.parse(JSON.stringify(S.cells[src])); delete copy.m;
+  copy=JSON.stringify(copy);
+  sel=new Set([src]); cur=src; anchor=src; syncSelUI();   /* its text into the boxes */
+  for(i=0;i<n;i++){
+    var m=(S.cells[i]||{}).m;
+    S.cells[i]=JSON.parse(copy); if(m) S.cells[i].m=m;
+  }
+  S.opts.sampleOn=0; hideIntroNudge();
+  for(i=0;i<n;i++) sel.add(i);
+  save(); render();
+  toastUndo(t("tSet",{n:n,lbl:plural(n)}));
+  showPrintNudge();
 }
 $("fillAllBannerBtn").addEventListener("click", fillAllSame);
 $("fillAllBannerClose").addEventListener("click", function(){
@@ -3965,13 +4016,14 @@ function cutName(el, lines){
   if(!lines) return;
   el.classList.add("cut"); el.style.setProperty("--cut", lines);
 }
-function autofit(){
+function autofit(only){
   /* Local element is named txtEl, not t - autofit() runs long after t()
      (the translation lookup) is declared, and a plain "var t" here would
      shadow that global for the whole function body, silently breaking the
      hitFloor toast below (t("...") would try to call a DOM element). */
-  var sheet=$("sheet"), n=count(), i, hitFloor=false;
-  for(i=0;i<n;i++){
+  var sheet=$("sheet"), n=only ? only.length : count(), i, j, hitFloor=false;
+  for(j=0;j<n;j++){
+    i=only ? only[j] : j;
     var c=S.cells[i]; if(!c || (!c.t && !c.p && !c.s && !hasX(c))) continue;
     var st=Object.assign({},DEF_STYLE,c);
     var el=sheet.children[i]; if(!el) continue;
@@ -4029,7 +4081,7 @@ function autofit(){
       for(k=8;k>0 && txtEl.scrollHeight>av.h+2;k--) cutName(txtEl, fitCut[key]=k);
     }
   }
-  if(hitFloor) toast(t("tTextTooSmall"));
+  if(hitFloor && !only) toast(t("tTextTooSmall"));
 }
 
 /* repaint selection without rebuilding the grid */
@@ -4053,7 +4105,7 @@ function syncSelUI(){
   selCount();
 }
 
-function selCount(){ selCountFields(); syncAfterSel(); syncCodeRow(); }
+function selCount(){ settleDraft(); selCountFields(); syncAfterSel(); syncCodeRow(); }
 /* the layout choice shows once there is a barcode, on labels wide enough for it */
 function syncCodeRow(){
   $("codeLayRow").hidden = !$("codeInput").value.trim() || !sideOK();
@@ -4074,10 +4126,15 @@ $("bcToPrice").addEventListener("click", function(){
   if(v && code128(v)){ $("codeInput").value=v; setTxt("", ""); }
   syncCodeRow(); $("priceInput").focus();
 });
+function selHead(i){
+  var c=S.cells[i]||{};
+  return "<b>"+ref(i)+"</b><em>"+(c.t ? esc(c.t.split("\n")[0]) : (c.img ? t("wImage") : t("wBlank")))+
+         "</em>"+(c.m ? '<span>&middot; '+cname(mBase(c.m))+'</span>' : "");
+}
 function selCountFields(){
   var el=$("selCount"), arr=selArr();
   ["applyText","clearCells"].forEach(function(id){
-    $(id).classList.toggle("is-empty", !arr.length);
+    $(id).classList.toggle("is-empty", !arr.length && !(id==="applyText" && listReady()));
   });
   if(!arr.length){
     el.innerHTML = '<span>'+esc(t("selNone"))+'</span>';
@@ -4087,8 +4144,8 @@ function selCountFields(){
   arr.forEach(function(i){ var c=S.cells[i]||{}; if(!isEmpty(c)) filled++; if(c.m) tagged++; });
   if(arr.length===1){
     var c=S.cells[arr[0]]||{}, st=Object.assign({},DEF_STYLE,c);
-    el.innerHTML = "<b>"+ref(arr[0])+"</b><em>"+(c.t ? esc(c.t.split("\n")[0]) : (c.img ? t("wImage") : t("wBlank")))+
-                   "</em>"+(c.m ? '<span>&middot; '+cname(mBase(c.m))+'</span>' : "");
+    el.innerHTML = selHead(arr[0]);
+    if(draft) return;   /* a code that cannot be printed yet: keep what is being typed */
     /* This used to only run "if(!isEmpty(c))", which meant selecting an
        EMPTY cell left every field showing whatever the PREVIOUS selection
        had typed - not blank. Applying to that "blank-looking" cell right
@@ -4125,17 +4182,20 @@ function selArr(){ return Array.from(sel).sort(function(a,b){ return a-b; }); }
 /* ================= pointer selection ================= */
 /* ---------------- history ---------------- */
 var undoStack=[], redoStack=[], UNDO_MAX=50;
-function snap(){ S.pages[S.page]=S.cells; return JSON.stringify({pages:S.pages, page:S.page, g:S.g, presetId:S.presetId}); }
+function snap(){ S.pages[S.page]=S.cells; return JSON.stringify({pages:S.pages, page:S.page, g:S.g, presetId:S.presetId, sm:S.opts.sampleOn?1:0}); }
 function mark(){
   undoStack.push(snap());
   if(undoStack.length>UNDO_MAX) undoStack.shift();
   redoStack.length=0;
+  liveFor=-1;   /* the next keystroke starts an undo step of its own */
 }
 var imgTrash = {};
 function restore(json){
   var o=JSON.parse(json), flip=!!(o.g && o.g.rot)!==rotOn();
   S.pages=o.pages; S.g=o.g;
   if(o.presetId) S.presetId=o.presetId;
+  S.opts.sampleOn = o.sm ? 1 : 0;
+  draft=false; touched={}; liveFor=-1;
   usePage(o.page);
   /* a picture deleted since this snapshot comes back with the labels using it */
   var back=false;
@@ -4231,7 +4291,7 @@ function pasteText(txt){
   if(!lines.length) return false;
   var rows=parseRows(lines), skipped=dropHeaderRow(rows), ex=modeExtras();
   var start = sel.size ? selArr()[0] : cur;
-  mark();
+  mark(); dropSample([start]);
   /* row-owned prices (see rowInto()); a list longer than the sheet continues on new pages */
   var r=fillRowsFrom(start, rows, ex);
   sel=r.out; save(); render();
@@ -4324,6 +4384,8 @@ $("sheet").addEventListener("dblclick", function(e){
     box.remove();
     if(save_it && v!==((S.cells[i]||{}).t||"")){
       mark();
+      if(i===0 && S.page===0 && sampleIsOn()) S.cells[0]={};   /* a new name on the example: its price goes too */
+      dropSample([i]);
       var c=S.cells[i]||(S.cells[i]={});
       c.t=v; delete c.rt; applyStyleTo(c);
       save(); render();
@@ -4493,19 +4555,105 @@ function applyStyleTo(c){
   c.fs=st.fs; c.ff=st.ff; c.b=st.b; c.up=st.up; c.lay=st.lay; c.is=st.is; c.fit=st.fit;
 }
 
-$("applyText").addEventListener("click", function(){
-  if(!needSel()) return;
-  var mixed=isMixedOverwrite(selArr());
-  hideIntroNudge();
-  var ex=modeExtras();
-  var v=$("txtInput").value, sv=$("subInput").value, n=sel.size;
-  var code = ex.bc ? v : (ex.x.bv||"");
-  if(code && code128(code)===null){ toast(t("tBadBarcode")); return; }
-  if(ex.qr && !qrBuild(ex.qr)){ toast(t("tQrLong")); return; }
-  var thin = !!code && (ex.bc ? bcFit(code, boxW()) : tagFit(ex.x)) < BC_THIN;
-  mark();
-  selArr().forEach(function(i){
-    var c=S.cells[i]||(S.cells[i]={});
+/* ================= typing goes straight onto the label =================
+   What was typed used to reach the label only through the Write button, and
+   selecting another label or pressing Print threw it away without a word: a
+   corrected price stayed the old one. Now:
+   - one label selected: it changes with every keystroke (one undo step per
+     visit to a label);
+   - several or none selected: the typing waits as a draft, and is written by
+     Write, by moving on to another label, or by Print;
+   - writing over several filled labels changes only the boxes that were
+     typed in, so a new price keeps every product's own name. */
+var lastEdit="", draft=false, draftSel=[], touched={}, liveFor=-1, selKeyWas="", lastFill="", saveT=null;
+var BOX_FIELD = {txtInput:"t", priceInput:"p", subInput:"s", qrInput:"qr"};
+XF.forEach(function(f){ if(f!=="bl") BOX_FIELD[X_INPUT[f]] = f; });
+function boxOf(f){ return Object.keys(BOX_FIELD).filter(function(id){ return BOX_FIELD[id]===f; })[0]; }
+function selKey(arr){ return S.page+":"+arr.join(","); }
+function saveSoon(){ clearTimeout(saveT); saveT=setTimeout(saveNow, 250); }
+function saveNow(){ if(saveT){ clearTimeout(saveT); saveT=null; save(); } }
+window.addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", function(){ if(document.hidden) saveNow(); });
+
+/* ---- the example label ----
+   The first window writes an example into A1 so the sheet shows what the job
+   looks like. It is not the user's text: typing over one part of it clears the
+   rest, and writing anywhere else removes it, so honey ingredients or a
+   15,000 price nobody typed are never printed. */
+var SAMPLE_KEYS = ["t","p","s","bc","qr","rt","img"].concat(XF.filter(function(f){ return f!=="md" && f!=="ex"; }));
+function sampleKey(c){ return SAMPLE_KEYS.map(function(k){ return c && c[k] ? String(c[k]) : ""; }).join("\u0001"); }
+var sampleSet = null;
+function sampleIsOn(){
+  if(!S.opts.sampleOn) return false;
+  if(!sampleSet){
+    sampleSet = {};
+    ["mn","en"].forEach(function(l){
+      Object.keys(EXAMPLES[l]).forEach(function(m){ sampleSet[sampleKey(EXAMPLES[l][m])] = 1; });
+      Object.keys(TEMPLATES).forEach(function(m){ TEMPLATES[m].forEach(function(tp){ sampleSet[sampleKey(tp[l] || tp.mn)] = 1; }); });
+    });
+  }
+  return sampleSet[sampleKey((S.pages[0]||[])[0])] === 1;
+}
+/* Call after mark(), before writing to these labels of the open page. Returns
+   the label to repaint when the example was somewhere else and is now gone. */
+function dropSample(arr){
+  if(!sampleIsOn()){ S.opts.sampleOn=0; return []; }
+  S.opts.sampleOn = 0;
+  if(S.page===0 && arr.indexOf(0)>=0) return [];
+  var m=S.pages[0][0].m; S.pages[0][0] = m ? {m:m} : {};
+  if(S.page!==0) return [];
+  S.cells = S.pages[0];
+  return [0];
+}
+function clearSampleBoxes(keep){
+  var c=S.cells[0]||{};
+  if(c.s) subForced = true;
+  if(keep!=="t" && keep!=="qr") setTxt("", "");
+  if(keep!=="p") $("priceInput").value = "";
+  if(keep!=="s") $("subInput").value = "";
+  /* "WIFI:..." is a pattern to fill in, not an example to replace */
+  if(keep!=="qr" && !/^WIFI:/.test($("qrInput").value)) $("qrInput").value = "";
+  XF.forEach(function(f){ if(f!==keep && f!=="md" && f!=="bl") $(X_INPUT[f]).value = ""; });
+  syncChecklist(); syncCodeRow(); syncSubRow();
+}
+
+/* The made date fills itself in, so on its own it does not count as typing. */
+function boxesEmpty(){
+  var mode=S.opts.mode||"plain", ids=["txtInput","subInput"];
+  if(mode==="price") ids.push("priceInput");
+  if(mode==="qr") ids.push("qrInput");
+  (MODE_X[mode]||[]).forEach(function(f){ if(f!=="bl" && f!=="md") ids.push(X_INPUT[f]); });
+  return ids.every(function(id){ return !$(id).value.trim(); });
+}
+function clearBoxes(){
+  setTxt("", "");
+  Object.keys(BOX_FIELD).forEach(function(id){ if(id!=="txtInput" && id!=="mdInput") $(id).value = ""; });
+  syncChecklist(); syncCodeRow(); syncSubRow();
+}
+/* text that cannot become this kind of label at all */
+function boxProblem(){
+  var ex=modeExtras(), v=$("txtInput").value;
+  if(ex.bc && v && code128(v)===null) return "tBadBarcode";
+  if(ex.qr && !qrBuild(ex.qr)) return "tQrLong";
+  return "";
+}
+function badTagCode(){ var x=modeExtras().x; return !!x.bv && code128(x.bv)===null; }
+/* only = the fields typed in; labels that already hold this kind of content
+   keep everything else they had */
+function writeBoxes(arr, only){
+  var ex=modeExtras(), v=$("txtInput").value, sv=$("subInput").value;
+  if(ex.x.bv && code128(ex.x.bv)===null) ex.x.bv = "";
+  arr.forEach(function(i){
+    var c=S.cells[i]||(S.cells[i]={}), rv = ex.bc ? "" : rtCurrent;
+    if(only && !isEmpty(c) && !ex.bc && !c.bc && !!c.qr===(ex.mode==="qr")){
+      if(only.t){ c.t=v; if(rv) c.rt=rv; else delete c.rt; }
+      if(only.p && ex.p!==null) c.p=ex.p;
+      if(only.s) c.s=sv;
+      if(only.qr && ex.qr!==null) c.qr=ex.qr || c.t;
+      Object.keys(ex.x).forEach(function(f){ if(only[f]) c[f]=ex.x[f]; });
+      if(only.bv) c.bl=ex.x.bl;
+      return;
+    }
     /* This box writes exactly one job's fields at a time - a cell coming
        from a different mode (e.g. a leftover price from before switching
        to Barcode) must lose that field here, not just leave it untouched,
@@ -4515,14 +4663,102 @@ $("applyText").addEventListener("click", function(){
     if(ex.bc===null) c.bc=0;
     if(ex.qr===null) c.qr="";
     c.t=v; c.s=sv; writeExtras(c, ex, true); writeX(c, ex.x); applyStyleTo(c);
-    var rv = ex.bc ? "" : rtCurrent; if(rv) c.rt = rv; else delete c.rt;
+    if(rv) c.rt=rv; else delete c.rt;
   });
-  nextFrom = n===1 ? selArr()[0] : -1;
+}
+function boxEdited(id){
+  var f=BOX_FIELD[id], arr=selArr(), i=arr[0], more;
+  if(!f) return;
+  lastEdit="boxes"; touched[f]=1; syncApplyBtn();
+  if(arr.length!==1){ draft=true; draftSel=arr; return; }
+  if(i===0 && S.page===0 && sampleIsOn()) clearSampleBoxes(f);
+  draftSel=arr;
+  if(boxProblem()){ draft=true; return; }
+  if(liveFor!==i){ mark(); liveFor=i; }
+  more=dropSample(arr);
+  writeBoxes(arr);
+  draft=badTagCode();
+  saveSoon(); renderCells(arr.concat(more));
+  $("selCount").innerHTML=selHead(i);
+}
+Object.keys(BOX_FIELD).forEach(function(id){
+  $(id).addEventListener("input", function(){ boxEdited(id); });
+  /* Enter in a one-line box is "done", same as Write */
+  if($(id).tagName==="INPUT" && $(id).type==="text") $(id).addEventListener("keydown", function(e){
+    if(e.key!=="Enter" || e.isComposing) return;
+    e.preventDefault(); lastEdit="boxes"; syncApplyBtn(); $("applyText").click();
+  });
+});
+/* a click into an example box selects what is in it, so the first letter replaces it */
+$("mainPanel").addEventListener("click", function(e){
+  if(!(S.page===0 && sel.size===1 && sel.has(0) && sampleIsOn())) return;
+  if(quill && $("rtEditor").contains(e.target)){ quill.setSelection(0, quill.getLength()); return; }
+  if(BOX_FIELD[e.target.id] && e.target.select && !/^WIFI:/.test(e.target.value)) e.target.select();
+});
+/* runs whenever the selection may have changed, before the boxes are reloaded */
+function settleDraft(){
+  var arr=selArr(), key=selKey(arr);
+  if(key===selKeyWas) return;
+  selKeyWas=key; liveFor=-1;
+  if(lastEdit==="boxes") hideIntroNudge();
+  if(!draft){
+    touched={};
+    if(lastEdit==="boxes") syncSheetState();
+    return;
+  }
+  if(draftSel.length===1 || arr.length===1)
+    writeDraft(draftSel.length ? draftSel : (isEmpty(S.cells[arr[0]]) ? arr : []));
+  else if(arr.length) draftSel=arr;
+}
+function commitDraft(){ if(draft && draftSel.length) writeDraft(draftSel); saveNow(); }
+function writeDraft(to){
+  var only=touched, bad=boxProblem(), over, more;
+  draft=false; touched={};
+  to=to.filter(function(i){ return i<count(); });
+  if(!to.length) return;
+  if(bad){ toast(t(bad)); return; }
+  if(to.length===1 && badTagCode() && !isEmpty(S.cells[to[0]])){ toast(t("tBadBarcode")); return; }   /* the rest is on the label already */
+  Object.keys(only).forEach(function(f){ if(!$(boxOf(f)).value.trim()) delete only[f]; });
+  if(!Object.keys(only).length) return;
+  over=isMixedOverwrite(to);
+  mark(); more=dropSample(to);
+  writeBoxes(to, only);
+  save(); renderCells(to.concat(more)); syncSheetState();
+  var msg=t("tSet",{n:to.length,lbl:plural(to.length)});
+  if(over) toastUndo(msg); else toast(msg);
+}
+/* a pasted list is what the big button is for, until the boxes are used again */
+function listReady(){ return lastEdit==="list" && toolEl("list").open && !!$("listInput").value.trim(); }
+function syncApplyBtn(){
+  var on=listReady();
+  $("applyText").textContent = t(on ? "fillList" : "applyText");
+  document.querySelector(".applybar").classList.toggle("list", on);
+  $("applyText").classList.toggle("is-empty", !on && !sel.size);
+}
+$("listInput").addEventListener("input", function(){ lastEdit="list"; syncApplyBtn(); });
+
+$("applyText").addEventListener("click", function(){
+  if(listReady()){ fillFromList(); return; }
+  if(!needSel()) return;
+  /* emptying labels is what the Clear button is for */
+  if(boxesEmpty()){ toast(t("tBoxesEmpty")); return; }
+  var bad = boxProblem() || (badTagCode() ? "tBadBarcode" : "");
+  if(bad){ toast(t(bad)); return; }
+  hideIntroNudge();
+  var arr=selArr(), n=arr.length, ex=modeExtras(), code=ex.bc ? $("txtInput").value : (ex.x.bv||"");
+  var thin = !!code && (ex.bc ? bcFit(code, boxW()) : tagFit(ex.x)) < BC_THIN;
+  var done = n===1 && liveFor===arr[0] && !draft;   /* typed onto the label already */
+  var mixed = !done && isMixedOverwrite(arr);
+  if(!done){
+    mark(); dropSample(arr);
+    writeBoxes(arr, n>1 && Object.keys(touched).length ? touched : null);
+  }
+  draft=false; touched={}; clearTimeout(saveT); saveT=null;
+  nextFrom = n===1 ? arr[0] : -1;
   save(); render();
-  var wrote = v.trim() || Object.keys(ex.x).some(function(f){ return ex.x[f]; });
-  var msg = thin ? t("tThinBarcode") : (wrote ? t("tSet",{n:n,lbl:plural(n)}) : t("tEmptied",{n:n,lbl:plural(n)}));
+  var msg = thin ? t("tThinBarcode") : t("tSet",{n:n,lbl:plural(n)});
   if(mixed) toastUndo(msg); else toast(msg);
-  if(wrote) showPrintNudge();
+  showPrintNudge();
 });
 function clearCells(){
   if(!needSel()) return;
@@ -4545,7 +4781,7 @@ $("applySeq").addEventListener("click", function(){
   var p=$("seqPrefix").value, sfx=$("seqSuffix").value, n=sel.size;
   var start=parseInt($("seqStart").value,10)||0, pad=parseInt($("seqPad").value,10)||0;
   var ex=modeExtras();
-  mark();
+  mark(); dropSample(selArr());
   selArr().forEach(function(i,k){
     var num=String(start+k); while(num.length<pad) num="0"+num;
     var c=S.cells[i]||(S.cells[i]={});
@@ -4582,13 +4818,17 @@ function fillRowsFrom(start, rows, ex){
   }
   return {out:out, added:added};
 }
-$("applyList").addEventListener("click", function(){
+function fillFromList(){
   var lines=$("listInput").value.split(/\r?\n/).filter(function(s){ return s.trim().length; });
   if(!lines.length){ toast(t("tListEmpty")); return; }
   /* name, price, small line, copies - a trailing bare number means repeat */
   var rows=parseRows(lines), skipped=dropHeaderRow(rows);
   var rep=$("listRepeat").checked, ex=modeExtras(), arr=selArr(), used=0, added=0, mixed=false;
-  mark();
+  /* The labels the last list filled stay selected. Filling again means "do it
+     over", not "only these": a longer list used to be cut off right there. */
+  if(arr.length>1 && selKey(arr)===lastFill) arr=[arr[0]];
+  draft=false; touched={};
+  mark(); dropSample(arr.length ? arr : [0]);
   if(arr.length>1){
     /* several labels selected: fill exactly those */
     mixed=isMixedOverwrite(arr);
@@ -4606,12 +4846,16 @@ $("applyList").addEventListener("click", function(){
     mixed = S.cells.slice(start, start+list.length).some(function(c){ return !isEmpty(c||{}); });
     var r=fillRowsFrom(start, list, ex); used=list.length; added=r.added; sel=r.out;
   }
-  save(); render();
+  /* the boxes still held the text from before the list; Write would have put it on every label */
+  clearBoxes(); lastEdit=""; lastFill=selKey(selArr()); hideIntroNudge();
+  save(); render(); syncApplyBtn();
   var msg=t("tFilled",{n:used,lbl:plural(used),k:rows.length}) +
         (arr.length>1 && !rep && rows.length>used ? t("tLeftover",{n:rows.length-used}) : "") +
         (added ? t("tPagesAdded",{p:added}) : "") + (skipped ? t("tHeaderSkipped") : "");
   if(mixed || added) toastUndo(msg); else toast(msg);
-});
+  showPrintNudge();
+}
+$("applyList").addEventListener("click", fillFromList);
 
 /* ================= column mapping =================
    The plain "Fill from list" always reads column 1 as text, column 2 as
@@ -4741,7 +4985,7 @@ $("mapApplyBtn").addEventListener("click", function(){
   var rep=$("listRepeat").checked, used=0, skippedBc=0;
   /* a barcode column next to a name or a price column makes price tags */
   var tags = mapFields.indexOf("bc")>=0 && (mapFields.indexOf("t")>=0 || mapFields.indexOf("p")>=0);
-  mark();
+  mark(); dropSample(selArr());
   selArr().forEach(function(idx,k){
     if(k>=expanded.length && !rep) return;
     var row=expanded[rep ? (k%expanded.length) : k];
@@ -4876,7 +5120,9 @@ function applyLang(){
   Array.prototype.forEach.call(q("[data-i18n-aria]"), function(el){ el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
 
   $("brandName").setAttribute("aria-label", BRAND.name);
-  $("buyLink").href = SITE + BRAND.store;
+  $("obBuy").href = SITE + BRAND.store;
+  if(DESKTOP) $("obBuy").target = "_blank";
+  syncApplyBtn();
   $("paintBtn").textContent = paint ? t("paintOnLbl") : t("paint");
   buildSwatches(); drawSwatchCounts();
   applyMode();
@@ -4979,7 +5225,7 @@ $("applyImg").addEventListener("click", function(){
   if(!needSel()) return;
   if(!curImg){ toast(t("tAddImg")); return; }
   var n=sel.size;
-  mark();
+  mark(); dropSample(selArr());
   selArr().forEach(function(i){ var c=S.cells[i]||(S.cells[i]={}); c.img=curImg; applyStyleTo(c); });
   save(); render(); toast(t("tImgPlaced",{n:n,lbl:plural(n)}));
 });
@@ -4994,7 +5240,7 @@ $("applyImgFull").addEventListener("click", function(){
   if(!curImg){ toast(t("tAddImg")); return; }
   var mixed=isMixedOverwrite(selArr());
   var n=sel.size;
-  mark();
+  mark(); dropSample(selArr());
   selArr().forEach(function(i){
     var m=(S.cells[i]||{}).m;
     S.cells[i] = m ? {m:m} : {};
@@ -5135,6 +5381,9 @@ function syncPresetSel(){
     h += '<option value="'+esc(S.presetId)+'">'+esc(t("sizeFmt",{w:Math.round(labelW()), h:Math.round(labelH()), c:S.g.cols, r:S.g.rows, n:count()}))+'</option>';
   $("presetSel").innerHTML=h; $("presetSel").value=S.presetId;
   $("delPreset").disabled = !(S.custom||[]).some(function(p){ return p.id===S.presetId; });
+  /* the shop opens on the paper this sheet is set to, once somebody has picked it */
+  var m = /^s-(\d+x\d+)$/.exec(S.presetId);
+  $("buyLink").href = SITE + BRAND.store + (m && (S.opts.paperChosen || S.presetId!==BUILTIN[0].id) ? "?size="+m[1] : "");
 }
 /* Switching paper size used to block on a confirm() first when it would
    drop labels off the new, smaller grid - exactly the correction someone
@@ -5146,12 +5395,14 @@ function syncPresetSel(){
 function pickPreset(id){
   var p=allPresets().filter(function(x){ return x.id===id; })[0];
   if(!p) return;
+  commitDraft();
+  var first = sel.size===1 && sel.has(0);   /* the first label stays selected: with none, typing had nowhere to go */
   var oc=S.g.cols, or=S.g.rows;
   var lost=countLost(p.cols, p.rows);
   mark();
   GEO.forEach(function(k){ S.g[k]=p[k]; });
   S.presetId=p.id;
-  resize(S, oc, or); sel=new Set(); cur=0; anchor=0;
+  resize(S, oc, or); sel=new Set(first ? [0] : []); cur=0; anchor=0;
   fillGeo(); fitZoom(); save(); render(); syncPresetSel();
   if(lost) toastUndo(t("tPresetLost",{n:lost}));
 }
@@ -5223,10 +5474,10 @@ function pageUI(){
   /* page arrows and delete only mean something once there is a second page */
   $("pgNav").hidden = S.pages.length<2;
 }
-$("pgPrev").addEventListener("click", function(){ usePage(S.page-1); sel=new Set(); cur=0; save(); render(); });
-$("pgNext").addEventListener("click", function(){ usePage(S.page+1); sel=new Set(); cur=0; save(); render(); });
+$("pgPrev").addEventListener("click", function(){ commitDraft(); usePage(S.page-1); sel=new Set(); cur=0; save(); render(); });
+$("pgNext").addEventListener("click", function(){ commitDraft(); usePage(S.page+1); sel=new Set(); cur=0; save(); render(); });
 $("pgAdd").addEventListener("click", function(){
-  mark();
+  commitDraft(); mark();
   S.pages[S.page]=S.cells;
   S.pages.splice(S.page+1, 0, blankCells(count()));
   usePage(S.page+1); sel=new Set(); cur=0;
@@ -5235,7 +5486,7 @@ $("pgAdd").addEventListener("click", function(){
 $("pgDel").addEventListener("click", function(){
   if(S.pages.length<2){ toast(t("tLastPage")); return; }
   if(!confirm(t("cPageDel"))) return;
-  mark();
+  draft=false; mark();
   S.pages.splice(S.page,1);
   usePage(Math.min(S.page, S.pages.length-1));
   sel=new Set(); cur=0; save(); render(); toast(t("tPageDel"));
@@ -5320,17 +5571,19 @@ function doPrint(calibrate){
 var pendingCalibrate=false;
 function askThenPrint(calibrate){
   pendingCalibrate=!!calibrate;
+  commitDraft();
   var total=count(), written=S.cells.filter(function(c){ return !isEmpty(c); }), filled=written.length;
   var incomplete = filled>0 && filled<total;
   /* "Make them all the same" only where it loses nothing: every written label
      is the same one. On a sheet of different products it used to be the
      biggest button in this dialog, and one press replaced them all. */
   var first = JSON.stringify(written[0]||{});
-  var fixable = incomplete && written.every(function(c){ return JSON.stringify(c)===first; });
+  var sample = !calibrate && filled===1 && sampleIsOn();
+  var fixable = incomplete && !sample && written.every(function(c){ return JSON.stringify(c)===first; });
   $("dlgFillWarn").hidden = !incomplete;
   $("dlgFillWarn").classList.toggle("quiet", !fixable);
   $("dlgFillWarnBtn").hidden = !fixable;
-  if(incomplete) $("dlgFillWarnText").textContent = t(fixable ? "dlgFillWarnText" : "dlgPartialText", {filled:filled, total:total});
+  if(incomplete) $("dlgFillWarnText").textContent = t(sample ? "dlgSampleText" : fixable ? "dlgFillWarnText" : "dlgPartialText", {filled:filled, total:total});
   /* a printer offset moves every print, so it is said where printing starts */
   var off = S.opts.ox || S.opts.oy;
   $("dlgOffset").hidden = !off;
@@ -5339,7 +5592,7 @@ function askThenPrint(calibrate){
   /* "Don't show this again" is honoured for the routine printer-settings
      checklist, but not when one tap would finish a half-made sheet - the
      desktop app sets the printer settings itself, so it only ever stops there */
-  if((S.opts.noPrintDlg || DESKTOP) && !fixable){ doPrint(pendingCalibrate); return; }
+  if((S.opts.noPrintDlg || DESKTOP) && !fixable && !sample){ doPrint(pendingCalibrate); return; }
   $("dlgNever").checked=false;
   $("printDlg").hidden=false;
   /* focusing Print scrolled a short window down past its own title */
@@ -5497,6 +5750,7 @@ $("exQuick").addEventListener("click", function(e){
   var code = e.target.dataset ? e.target.dataset.add : null; if(!code) return;
   if(!$("mdInput").value) $("mdInput").value = isoToday();
   $("exInput").value = addPeriod($("mdInput").value, code);
+  boxEdited("exInput");
   toast(t("tExpSet",{d: fmtDate($("exInput").value)}));
   syncChecklist();
 });
@@ -5586,7 +5840,7 @@ $("tplRow").addEventListener("click", function(e){
   if(tp.preset !== S.presetId && !S.opts.paperChosen) pickPreset(tp.preset);
   var wantTall = !!tp.rot;
   mark();
-  S.cells[0] = c; seededJSON = JSON.stringify(c);
+  S.cells[0] = c; seededJSON = JSON.stringify(c); S.opts.sampleOn = 1;
   sel = new Set([0]); cur = 0; anchor = 0;
   if(wantTall !== rotOn()){ S.g.rot = wantTall ? 1 : 0; press($("rotBtn"), wantTall); turnSheet(); }
   else { save(); render(); }
@@ -5631,7 +5885,7 @@ function seedJob(mode, presetId, chosen){
   if(presetId && presetId !== S.presetId) pickPreset(presetId);
   if(chosen) S.opts.paperChosen = 1;
   mark();
-  S.cells[0] = Object.assign({}, exampleFor(mode)); seededJSON = JSON.stringify(S.cells[0]);
+  S.cells[0] = Object.assign({}, exampleFor(mode)); seededJSON = JSON.stringify(S.cells[0]); S.opts.sampleOn = 1;
   sel = new Set([0]); cur = 0; anchor = 0;
   save(); render();
   closeOnboarding();
@@ -5739,6 +5993,7 @@ $("importFile").addEventListener("change", function(e){
          taken only when none has been set here - a backup restored on a
          fresh browser - never over a calibration that already exists. */
       var inc=normalise(s), k, before=snap(), had={};
+      draft=false; S.opts.sampleOn=0;
       for(k in inc.images) if(own(inc.images, k)){ had[k]=own(S.images, k) ? S.images[k] : null; S.images[k]=inc.images[k]; }
       var addedCustom=[];
       inc.custom.forEach(function(p){ if(!byId(S.custom, p.id)){ S.custom.push(p); addedCustom.push(p); } });
@@ -5791,6 +6046,7 @@ TOOLS.forEach(function(k, i){
     var m = S.opts.toolsOpen||0, open = this.open;
     var next = open ? (m | (1<<i)) : (m & ~(1<<i));
     if(next !== m){ S.opts.toolsOpen = next; save(); }
+    if(k==="list") syncApplyBtn();
     /* paint mode turns clicks on the sheet into tagging; it must not outlive its panel */
     if(k==="tag" && !open && paint) $("paintBtn").click();
   });
