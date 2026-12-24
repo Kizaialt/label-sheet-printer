@@ -4565,7 +4565,7 @@ function applyStyleTo(c){
      Write, by moving on to another label, or by Print;
    - writing over several filled labels changes only the boxes that were
      typed in, so a new price keeps every product's own name. */
-var lastEdit="", draft=false, draftSel=[], touched={}, liveFor=-1, selKeyWas="", lastFill="", saveT=null;
+var lastEdit="", draft=false, draftSel=[], touched={}, liveFor=-1, selKeyWas="", saveT=null;
 var BOX_FIELD = {txtInput:"t", priceInput:"p", subInput:"s", qrInput:"qr"};
 XF.forEach(function(f){ if(f!=="bl") BOX_FIELD[X_INPUT[f]] = f; });
 function boxOf(f){ return Object.keys(BOX_FIELD).filter(function(id){ return BOX_FIELD[id]===f; })[0]; }
@@ -4669,7 +4669,15 @@ function writeBoxes(arr, only){
 function boxEdited(id){
   var f=BOX_FIELD[id], arr=selArr(), i=arr[0], more;
   if(!f) return;
-  lastEdit="boxes"; touched[f]=1; syncApplyBtn();
+  lastEdit="boxes"; touched[f]=1;
+  if(!arr.length){   /* nothing selected: write on the first empty label instead of nowhere */
+    for(i=0;i<count() && !isEmpty(S.cells[i]);i++);
+    if(i<count()){
+      arr=[i]; sel=new Set(arr); cur=anchor=i; selKeyWas=selKey(arr);
+      draft=true; syncSelUI(); draft=false;   /* keep what is in the boxes */
+    }
+  }
+  syncApplyBtn();
   if(arr.length!==1){ draft=true; draftSel=arr; return; }
   if(i===0 && S.page===0 && sampleIsOn()) clearSampleBoxes(f);
   draftSel=arr;
@@ -4703,6 +4711,7 @@ function settleDraft(){
   if(lastEdit==="boxes") hideIntroNudge();
   if(!draft){
     touched={};
+    if(arr.length>1 && sampleIsOn()) clearBoxes();   /* the example's text is not for the labels just picked */
     if(lastEdit==="boxes") syncSheetState();
     return;
   }
@@ -4824,9 +4833,6 @@ function fillFromList(){
   /* name, price, small line, copies - a trailing bare number means repeat */
   var rows=parseRows(lines), skipped=dropHeaderRow(rows);
   var rep=$("listRepeat").checked, ex=modeExtras(), arr=selArr(), used=0, added=0, mixed=false;
-  /* The labels the last list filled stay selected. Filling again means "do it
-     over", not "only these": a longer list used to be cut off right there. */
-  if(arr.length>1 && selKey(arr)===lastFill) arr=[arr[0]];
   draft=false; touched={};
   mark(); dropSample(arr.length ? arr : [0]);
   if(arr.length>1){
@@ -4847,7 +4853,10 @@ function fillFromList(){
     var r=fillRowsFrom(start, list, ex); used=list.length; added=r.added; sel=r.out;
   }
   /* the boxes still held the text from before the list; Write would have put it on every label */
-  clearBoxes(); lastEdit=""; lastFill=selKey(selArr()); hideIntroNudge();
+  clearBoxes(); lastEdit=""; hideIntroNudge();
+  /* Only the first of them stays selected. With all of them selected, one new
+     price typed into the boxes went onto every product in the list. */
+  cur=anchor=selArr()[0]; sel=new Set([cur]);
   save(); render(); syncApplyBtn();
   var msg=t("tFilled",{n:used,lbl:plural(used),k:rows.length}) +
         (arr.length>1 && !rep && rows.length>used ? t("tLeftover",{n:rows.length-used}) : "") +
@@ -5572,6 +5581,8 @@ var pendingCalibrate=false;
 function askThenPrint(calibrate){
   pendingCalibrate=!!calibrate;
   commitDraft();
+  /* an empty sheet used to go to the printer without a word */
+  if(!calibrate && !S.opts.guides && sheetWhollyBlank()){ toast(t("tBoxesEmpty")); editorFocus(); return; }
   var total=count(), written=S.cells.filter(function(c){ return !isEmpty(c); }), filled=written.length;
   var incomplete = filled>0 && filled<total;
   /* "Make them all the same" only where it loses nothing: every written label
@@ -6109,6 +6120,7 @@ function syncAfterSel(){
 }
 $("nextLabelBtn").addEventListener("click", function(){
   var i = nextFrom + 1; nextFrom = -1;
+  fillBannerDismissed = true;   /* writing different labels; the banner would slide in under a second press */
   if(i >= count()) return;
   sel = new Set([i]); cur = i; anchor = i; syncSelUI();
   editorFocus();
